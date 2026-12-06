@@ -42,7 +42,7 @@ npm run build    # type check + production build
 - Mobile only. 390 design width, works from 360 to 430. Grid: 4 columns, 16px margins (`px-16`), 8px gutters.
 - **No hover styles.** Pressed is the only feedback: use `active:` classes, never `hover:`.
 - Touch targets at least 48px. One primary action per screen.
-- Screens: top bar, scrolling content, fixed bottom bar where Figma has one. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
+- Screens: top bar, scrolling content, fixed bottom bar where the design has one. Structure every screen as `<main className="flex flex-1 flex-col">` with ONE scrolling area (`flex-1 overflow-y-auto`) and the bottom bar as its sibling. Never use `position: fixed` or `h-screen`/`min-h-dvh` inside a screen: PatientShell shows the app in a 390x844 phone frame on desktop (full screen on a phone) and only the scrolling area may scroll. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
 - The exercise card's play button is the start. There is no separate Start button.
 - Pain scale design is on hold: show a placeholder "Pain scale, new design coming" where it would go.
 - Video screen (P04) and reps sheet (P04b) are dark: wrap them in `data-theme="dark"` (values still to be copied from Figma, see `src/styles/index.css`).

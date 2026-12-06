@@ -2,17 +2,18 @@ import { Link, Route, Routes } from "react-router";
 import PatientShell from "./patient/PatientShell";
 import PatientDailyWelcome from "./patient/screens/DailyWelcome";
 import ExercisePreview from "./patient/screens/ExercisePreview";
+import PainReport from "./patient/screens/PainReport";
 import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
 import SessionList from "./patient/screens/SessionList";
-import PatientToday from "./patient/screens/Today";
 import PhysioShell from "./physio/PhysioShell";
 import PhysioDailyActivity from "./physio/screens/DailyActivity";
 import TokensPage from "./tokens-preview/TokensPage";
 
 function Home() {
   const links = [
-    { to: "/patient", label: "Patient app", note: "Mobile, 390 frame" },
+    { to: "/patient", label: "Patient app", note: "Starts at the daily welcome, then the session flow" },
+    { to: "/patient/pain-report", label: "Pain report (orb)", note: "Opens from \"It hurts\" in the exercise player, which isn't built yet" },
     { to: "/physio", label: "Physio workspace", note: "Direction not final yet" },
     { to: "/tokens", label: "Design tokens", note: "Check colors, type, spacing" },
   ];
@@ -38,12 +39,13 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/patient" element={<PatientShell />}>
-        <Route index element={<PatientToday />} />
+        <Route index element={<PatientDailyWelcome />} />
         <Route path="welcome" element={<PatientDailyWelcome />} />
         <Route path="session-flow" element={<SessionFlowToday />} />
         <Route path="session-flow/list" element={<SessionList />} />
         <Route path="session-flow/in-progress" element={<SessionInProgress />} />
         <Route path="session-flow/preview" element={<ExercisePreview />} />
+        <Route path="pain-report" element={<PainReport />} />
       </Route>
       <Route path="/physio" element={<PhysioShell />}>
         <Route index element={<PhysioDailyActivity />} />

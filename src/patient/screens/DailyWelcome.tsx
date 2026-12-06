@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { MilestoneCard } from "../../components/MilestoneCard";
@@ -6,6 +7,7 @@ import { ProgressRing } from "../../components/ProgressRing";
 
 /** Patient app, S1 "daily welcome": the first screen the patient sees. */
 export default function DailyWelcome() {
+  const navigate = useNavigate();
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center gap-16 overflow-y-auto px-16 pt-24 pb-16">
@@ -23,7 +25,9 @@ export default function DailyWelcome() {
         />
       </div>
       <div className="px-16 pb-24 pt-8">
-        <Button trailing={<Icon icon={ChevronRight} size={18} className="text-text-inverse" />}>
+        <Button
+          onClick={() => navigate("/patient/session-flow")}
+          trailing={<Icon icon={ChevronRight} size={18} className="text-text-inverse" />}>
           Check today's plan
         </Button>
       </div>

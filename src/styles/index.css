@@ -32,3 +32,14 @@
   --color-icon-default: var(--color-graphite-50);
   --color-border-subtle: var(--color-graphite-700);
 }
+
+/* Patient phone frame: let screens shrink so their own scroll area scrolls
+   (flex children default to min-height:auto, which would push bottom bars out of view). */
+.phone main,
+.phone main > * {
+  min-height: 0;
+}
+/* ...but nothing inside a scrolling area may shrink: it scrolls instead. */
+.phone .overflow-y-auto > * {
+  flex-shrink: 0;
+}
