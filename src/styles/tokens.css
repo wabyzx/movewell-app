@@ -1,0 +1,164 @@
+/* AUTO-GENERATED from design-system/tokens.json by scripts/build-tokens.mjs. Do not edit. */
+
+@theme static {
+  /* Only our tokens exist: Tailwind's default palette, radii, shadows and text sizes are removed */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+
+  --font-sans: "Sofia Sans", system-ui, sans-serif;
+  /* 1 spacing unit = 1px, so p-16 is 16px and gap-8 is 8px (same numbers as Figma) */
+  --spacing: 1px;
+
+  /* Primitives (do not use directly in components; use the semantic roles below) */
+  --color-deep-green-50: #EBFBF2;
+  --color-deep-green-100: #E0F2E8;
+  --color-deep-green-200: #CCE0D5;
+  --color-deep-green-300: #B4CBBE;
+  --color-deep-green-400: #96B1A2;
+  --color-deep-green-500: #789686;
+  --color-deep-green-600: #5A7C6A;
+  --color-deep-green-700: #3D6350;
+  --color-deep-green-800: #1F4A36;
+  --color-deep-green-900: #0C3422;
+  --color-dial-green-50: #E3FFED;
+  --color-dial-green-100: #D9F5E3;
+  --color-dial-green-200: #BFE6CD;
+  --color-dial-green-300: #A5D0B5;
+  --color-dial-green-400: #86B699;
+  --color-dial-green-500: #669C7B;
+  --color-dial-green-600: #3F7D5A;
+  --color-dial-green-700: #2E6748;
+  --color-dial-green-800: #1A4C32;
+  --color-dial-green-900: #07341E;
+  --color-graphite-50: #F4F5EF;
+  --color-graphite-100: #ECEEE8;
+  --color-graphite-200: #D9DCD6;
+  --color-graphite-300: #C1C5C1;
+  --color-graphite-400: #A6ABA7;
+  --color-graphite-500: #8A8F8D;
+  --color-graphite-600: #6F7474;
+  --color-graphite-700: #565A5B;
+  --color-graphite-800: #3E4243;
+  --color-graphite-900: #2A2D2F;
+  --color-red-50: #FFE6DE;
+  --color-red-100: #FFDCD4;
+  --color-red-200: #FFC2B7;
+  --color-red-300: #FFA89D;
+  --color-red-400: #EE897E;
+  --color-red-500: #D5685E;
+  --color-red-600: #BD463E;
+  --color-red-700: #98302B;
+  --color-red-800: #751B18;
+  --color-red-900: #560607;
+  --color-yellow-50: #FFF2C4;
+  --color-yellow-100: #FFE8BA;
+  --color-yellow-200: #FFD06F;
+  --color-yellow-300: #EBAA2D;
+  --color-yellow-400: #D99D26;
+  --color-yellow-500: #B78318;
+  --color-yellow-600: #976907;
+  --color-yellow-700: #775100;
+  --color-yellow-800: #593A00;
+  --color-yellow-900: #3E2600;
+  --color-blue-50: #E2FBFF;
+  --color-blue-100: #D8F1FF;
+  --color-blue-200: #BDE1F6;
+  --color-blue-300: #A3CAE2;
+  --color-blue-400: #84B0CA;
+  --color-blue-500: #6495B1;
+  --color-blue-600: #447A99;
+  --color-blue-700: #305F7A;
+  --color-blue-800: #1C465D;
+  --color-blue-900: #0A2F42;
+  --color-white: #FFFFFF;
+
+  /* Semantic roles. Figma name 'bg/screen' becomes --color-bg-screen, class bg-bg-screen */
+  --color-bg-screen: var(--color-graphite-50);
+  --color-surface-card: #FCFDF9;
+  --color-surface-emphasis: var(--color-deep-green-800);
+  --color-border-subtle: var(--color-graphite-300);
+  --color-border-divider: var(--color-graphite-200);
+  --color-border-strong: var(--color-graphite-500);
+  --color-text-primary: var(--color-graphite-900);
+  --color-text-secondary: var(--color-graphite-700);
+  --color-text-inverse: var(--color-white);
+  --color-icon-default: var(--color-graphite-900);
+  --color-action-primary: var(--color-dial-green-600);
+  --color-action-primary-pressed: var(--color-dial-green-700);
+  --color-progress-done: var(--color-dial-green-600);
+  --color-progress-upcoming: var(--color-graphite-300);
+  --color-state-now: var(--color-dial-green-300);
+  --color-state-now-tint: var(--color-dial-green-100);
+  --color-fill-subtle: rgb(42 45 47 / 0.06);
+  --color-feedback-success: var(--color-dial-green-600);
+  --color-feedback-success-bg: var(--color-dial-green-50);
+  --color-feedback-error: var(--color-red-600);
+  --color-feedback-error-text: var(--color-red-700);
+  --color-feedback-error-bg: var(--color-red-50);
+  --color-feedback-error-border: var(--color-red-200);
+  --color-feedback-warning: var(--color-yellow-600);
+  --color-feedback-warning-text: var(--color-yellow-800);
+  --color-feedback-warning-bg: var(--color-yellow-50);
+  --color-feedback-warning-border: var(--color-yellow-200);
+  --color-feedback-info: var(--color-blue-600);
+  --color-feedback-info-text: var(--color-blue-700);
+  --color-feedback-info-bg: var(--color-blue-50);
+  --color-feedback-info-border: var(--color-blue-200);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Shadow */
+  --shadow-card: 0 1px 2px rgb(31 74 54 / 0.04), 0 8px 24px rgb(31 74 54 / 0.06);
+
+  /* Text styles: class text-<name> sets size, line height and weight together */
+  --text-display-large: 4rem;
+  --text-display-large--line-height: 4.5rem;
+  --text-display-large--font-weight: 700;
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
+  --text-display--font-weight: 700;
+  --text-headline: 1.75rem;
+  --text-headline--line-height: 2.25rem;
+  --text-headline--font-weight: 700;
+  --text-title-large: 1.5rem;
+  --text-title-large--line-height: 2rem;
+  --text-title-large--font-weight: 700;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 700;
+  --text-subtitle: 1.0625rem;
+  --text-subtitle--line-height: 1.5rem;
+  --text-subtitle--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-body-emphasized: 1rem;
+  --text-body-emphasized--line-height: 1.5rem;
+  --text-body-emphasized--font-weight: 700;
+  --text-body-small: 0.875rem;
+  --text-body-small--line-height: 1.25rem;
+  --text-body-small--font-weight: 400;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 700;
+  --text-label--letter-spacing: 0.5px;
+}
+
+/* Layout grid values for the two apps */
+:root {
+  --patient-frame: 390px;
+  --patient-min: 360px;
+  --patient-max: 430px;
+  --patient-columns: 4;
+  --patient-margin: 16px;
+  --patient-gutter: 8px;
+  --physio-columns: 12;
+  --physio-margin: 40px;
+  --physio-gutter: 24px;
+}

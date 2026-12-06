@@ -1,0 +1,46 @@
+import { Link, Route, Routes } from "react-router";
+import PatientShell from "./patient/PatientShell";
+import PatientDailyWelcome from "./patient/screens/DailyWelcome";
+import PatientToday from "./patient/screens/Today";
+import PhysioShell from "./physio/PhysioShell";
+import PhysioDailyActivity from "./physio/screens/DailyActivity";
+import TokensPage from "./tokens-preview/TokensPage";
+
+function Home() {
+  const links = [
+    { to: "/patient", label: "Patient app", note: "Mobile, 390 frame" },
+    { to: "/physio", label: "Physio workspace", note: "Direction not final yet" },
+    { to: "/tokens", label: "Design tokens", note: "Check colors, type, spacing" },
+  ];
+  return (
+    <main className="mx-auto flex max-w-[480px] flex-col gap-16 p-24">
+      <h1 className="text-headline">MoveWell</h1>
+      {links.map((l) => (
+        <Link
+          key={l.to}
+          to={l.to}
+          className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-card p-16 shadow-card active:bg-state-now-tint"
+        >
+          <span className="text-subtitle">{l.label}</span>
+          <span className="text-body-small text-text-secondary">{l.note}</span>
+        </Link>
+      ))}
+    </main>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/patient" element={<PatientShell />}>
+        <Route index element={<PatientToday />} />
+        <Route path="welcome" element={<PatientDailyWelcome />} />
+      </Route>
+      <Route path="/physio" element={<PhysioShell />}>
+        <Route index element={<PhysioDailyActivity />} />
+      </Route>
+      <Route path="/tokens" element={<TokensPage />} />
+    </Routes>
+  );
+}

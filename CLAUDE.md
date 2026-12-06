@@ -1,0 +1,77 @@
+# MoveWell: coded screens
+
+Course project (Telerik Academy UI/UX Upskill, team Overthinkers). MoveWell Medical is a physio and rehab platform for a chain of 8 clinics in Bulgaria: a **patient app** (mobile) and a **physio workspace** (desktop, tablet friendly). Figma is the source of truth for design; this repo turns those designs into working screens.
+
+Personas: Iva (patient, 38, knee surgery), Georgi (patient 60+, post-surgery, not confident with apps), Vesela (physiotherapist, 15 patients a day).
+
+## Stack
+Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router. Icons: lucide-react. Font: Sofia Sans (@fontsource, Cyrillic included).
+
+```
+npm install      # once
+npm run dev      # local preview at http://localhost:5173
+npm run build    # type check + production build
+```
+
+## Where things are
+- `design-system/tokens.json`: **all design tokens.** The only place colors, type, spacing, radius and shadows are defined.
+- `src/styles/tokens.css`: generated from tokens.json by `npm run tokens` (runs before dev/build). Never edit it by hand.
+- `src/components/`: shared components (Button, Icon). Add new shared ones here, one file each.
+- `src/patient/`: patient app. `PatientShell.tsx` is the phone frame, screens go in `screens/`.
+- `src/physio/`: physio workspace. Deliberately empty for now (see "Physio workspace" below).
+- `/tokens` route: live preview of every token. Check it after changing tokens.json.
+- Specs and wireframes live one folder up (`../movewell-screens-v2.md`, `../palette-test/green-tonal/`, `../wireframes-round2/`) when working on Zarko's machine. They are not in this repo.
+
+## Design system rules (follow every time)
+1. **Tokens only.** Never write a hex value, px font size or arbitrary color in a component. Use the Tailwind classes generated from tokens. Tailwind's default palette is switched off on purpose, so `bg-gray-100` or `text-blue-500` will not work.
+2. **Semantic roles, not primitives**, in components. Class names mirror Figma variable names, slash becomes dash:
+   - `bg-bg-screen`, `bg-surface-card`, `bg-surface-emphasis`
+   - `text-text-primary`, `text-text-secondary`, `text-text-inverse`
+   - `border-border-subtle`, `border-border-divider`, `border-border-strong`
+   - `bg-action-primary`, `active:bg-action-primary-pressed`
+   - `bg-progress-done`, `bg-progress-upcoming`, `bg-state-now`, `bg-state-now-tint`, `bg-fill-subtle`
+   - `text-feedback-error-text`, `bg-feedback-error-bg`, `border-feedback-error-border` (same pattern for success, warning, info)
+3. **Spacing is in pixels, matching Figma:** `p-16` = 16px, `gap-8` = 8px, `h-56` = 56px. Use the 8px scale: 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 120.
+4. **Radius:** `rounded-sm` 8, `rounded-md` 12, `rounded-lg` 16, `rounded-full`. Nothing else. **Shadow:** `shadow-card` only.
+5. **Type:** one class sets size, line height and weight: `text-display-large` 64/72, `text-display` 48/56, `text-headline` 28/36, `text-title-large` 24/32, `text-title` 20/28, `text-subtitle` 17/24, `text-body` 16/24, `text-body-emphasized` 16/24 bold, `text-body-small` 14/20, `text-label` 14/20 bold. Body text never under 16. Nothing under 14.
+6. **Contrast:** text at least 4.5:1. `text-secondary` is Graphite 700 because 600 fails on the screen background. `border-strong` (Graphite 500) is for borders and icons only. `state/now` is a fill only, never text or thin lines. Warning text uses `feedback-warning-text`, never the yellow base.
+7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain and red flags**, never decorative.
+8. **Icons:** always through `<Icon icon={...} />` from `src/components/Icon.tsx`. Back is `ChevronLeft`. The Help FAB uses a medical cross. Icons on dark fills sit inside `text-text-inverse`.
+
+## Patient app rules
+- Mobile only. 390 design width, works from 360 to 430. Grid: 4 columns, 16px margins (`px-16`), 8px gutters.
+- **No hover styles.** Pressed is the only feedback: use `active:` classes, never `hover:`.
+- Touch targets at least 48px. One primary action per screen.
+- Screens: top bar, scrolling content, fixed bottom bar where Figma has one. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
+- The exercise card's play button is the start. There is no separate Start button.
+- Pain scale design is on hold: show a placeholder "Pain scale, new design coming" where it would go.
+- Video screen (P04) and reps sheet (P04b) are dark: wrap them in `data-theme="dark"` (values still to be copied from Figma, see `src/styles/index.css`).
+
+## Physio workspace: direction NOT final
+The tokens and rules above come from the patient app. The physio UI direction (navigation, layout, color use) has not been decided. Do not assume a sidebar, top nav, grid or color treatment, and do not build physio screens unless Zarko asks for a specific one.
+- Latest exploration: Figma page **"Different nav systems"** (Maria's side nav and top nav options, dark rail variants D1 to D4, tablet frames, and "Zarko-Physio screens · prototype import · 3 Dec"). Ask which frame or option to follow.
+- Physio frames use their own Figma variables (e.g. Text/body, Text/caption, Bg/navigation, Bg/emphasis, Bg/action, Border/divider-main, an Orange scale, Category/*). Read them with `get_variable_defs` on the frame. Where one matches a token in tokens.json, use the token. Where it doesn't (or the value differs, e.g. Red/50 and Yellow/50 in physio frames differ from the palette), list it and ask before adding anything to tokens.json.
+- Known so far, still open: desktop first and tablet friendly; it must be fast and precise for someone seeing 15 patients a day, with red flags first.
+
+## Product rules (copy and content)
+- The physio sets the plan and its limits. AI adjusts the daily dose only within them, and always shows why. Anything that looks like a medical decision stays with the physio. AI never talks about the diagnosis.
+- Say **"consistency"**, never "adherence".
+- No long dashes (em dashes) in UI copy. Use a comma, colon or full stop.
+- Calm, gentle, plain language for patients. Some are older, in pain or anxious.
+- Use the exact copy from the spec or Figma. Content in [brackets] is filled in by the physio, show it as sample values.
+- Bulgarian copy: set `lang="bg"` on the element so Sofia Sans uses Bulgarian letterforms.
+
+## Building a screen from Figma
+Use `/build-screen <figma link>`. In short:
+1. Read the frame with the Figma MCP (`get_design_context` and `get_screenshot` on the node).
+2. Treat the generated code as a reference only. Rebuild it with our tokens, our components and flex/grid layout. Never copy absolute positions or raw hex values.
+3. If Figma uses a value that is not a token, use the nearest token and list it in your report.
+4. Reuse components from `src/components/`. If a piece repeats (card, row, bar), make it a component there, named like the Figma component.
+5. Run `npm run build` to check types, then open the page and compare it with the Figma screenshot.
+6. Report what you built and every place you had to guess or deviate.
+
+Do one screen per request, then stop.
+
+## Git
+- Commit after each screen or component with a short message (e.g. "Patient: Today screen S2").
+- Never commit `node_modules`, `dist` or `.env` files.
