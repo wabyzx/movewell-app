@@ -13,17 +13,23 @@ const styles: Record<Variant, string> = {
 /** Button from Figma "Button": Primary, Secondary, Text. Pressed is the only state (no hover). */
 export function Button({
   variant = "primary",
+  leading,
   trailing,
   className = "",
   children,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; trailing?: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+}) {
   return (
     <button
       type="button"
       className={`inline-flex items-center justify-center gap-8 text-body-emphasized disabled:opacity-40 ${styles[variant]} ${className}`}
       {...rest}
     >
+      {leading}
       {children}
       {trailing}
     </button>
