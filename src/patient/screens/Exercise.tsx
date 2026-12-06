@@ -1,4 +1,4 @@
-import { ChevronLeft, TriangleAlert } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "../../components/Button";
@@ -6,6 +6,7 @@ import { ConfirmRepsSheet } from "../../components/ConfirmRepsSheet";
 import { ExercisePlayer } from "../../components/ExercisePlayer";
 import { Icon } from "../../components/Icon";
 import { MessageCard } from "../../components/MessageCard";
+import { SegmentBar } from "../../components/SegmentBar";
 import { StatRow } from "../../components/StatRow";
 import { TipList } from "../../components/TipList";
 import { EXERCISES } from "../exercises";
@@ -13,7 +14,7 @@ import { EXERCISES } from "../exercises";
 /**
  * Patient app, exercise screen: P03 "Exercise learn" and P04 "Doing exercise" in one full screen.
  * The screen stays the same throughout: playing the video only shows its own controls,
- * and "Start exercise" only turns into "It hurts" + "Set 1 of 3 done" (which opens the reps sheet, P04b).
+ * and "Start exercise" only turns into the set progress + "It hurts" / "Set done" (which opens the reps sheet, P04b).
  * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
  */
 export default function Exercise() {
@@ -67,6 +68,27 @@ export default function Exercise() {
     else navigate("/patient/session-flow/in-progress", { replace: true });
   }
 
+  // The bottom actions; also shown along the bottom of the full-screen video.
+  function actions(dark = false) {
+    if (!started) return <Button onClick={start}>Start exercise</Button>;
+    return (
+      <div className="flex flex-col gap-12">
+        <div className="flex items-center gap-12">
+          <span className={`text-label ${dark ? "text-text-inverse" : "text-text-primary"}`}>
+            Set {set} of {ex.sets}
+          </span>
+          <SegmentBar done={set - 1} total={ex.sets} tone={dark ? "dark" : "light"} />
+        </div>
+        <div className="grid grid-cols-[1fr_2fr] gap-12">
+          <Button variant="pain" onClick={itHurts}>
+            It hurts
+          </Button>
+          <Button onClick={setDone}>Set done</Button>
+        </div>
+      </div>
+    );
+  }
+
   const third = ex.hold === "None" ? { value: "Your pace", label: "rest" } : { value: ex.hold, label: "hold" };
 
   return (
@@ -92,6 +114,7 @@ export default function Exercise() {
         fullscreen={fullscreen}
         onPlayingChange={setPlaying}
         onFullscreenChange={setFullscreen}
+        footer={actions(true)}
       />
 
       <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-16 pb-24">
@@ -117,20 +140,7 @@ export default function Exercise() {
         <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
       </div>
 
-      <div className="shrink-0 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-24">
-        {!started ? (
-          <Button onClick={start}>Start exercise</Button>
-        ) : (
-          <div className="grid grid-cols-2 gap-12">
-            <Button variant="secondary" onClick={itHurts} trailing={<Icon icon={TriangleAlert} size={18} />}>
-              It hurts
-            </Button>
-            <Button onClick={setDone}>
-              Set {set} of {ex.sets} done
-            </Button>
-          </div>
-        )}
-      </div>
+      <div className="shrink-0 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-24">{actions()}</div>
 
       {confirming && started && (
         <ConfirmRepsSheet key={set} target={ex.reps} unit={ex.unit} onConfirm={confirmSet} onClose={closeSheet} />

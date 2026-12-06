@@ -43,7 +43,7 @@ npm run build    # type check + production build
 - **No hover styles.** Pressed is the only feedback: use `active:` classes, never `hover:`.
 - Touch targets at least 48px. One primary action per screen.
 - Screens: top bar, scrolling content, fixed bottom bar where the design has one. Structure every screen as `<main className="flex flex-1 flex-col">` with ONE scrolling area (`flex-1 overflow-y-auto`) and the bottom bar as its sibling. Never use `position: fixed` or `h-screen`/`min-h-dvh` inside a screen: PatientShell shows the app in a 390x844 phone frame on desktop (full screen on a phone) and only the scrolling area may scroll. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
-- Exercise screen (`/patient/session-flow/exercise/:slug`): a full screen, never a sheet. Playing the video only shows its own controls (Pause, Full screen); nothing else on the screen changes. "Start exercise" turns into "It hurts" + "Set N of M done", which opens the confirm reps sheet.
+- Exercise screen (`/patient/session-flow/exercise/:slug`): a full screen, never a sheet. Playing the video only shows its own controls (Pause, Full screen); nothing else on the screen changes. "Start exercise" turns into a set progress line ("Set 2 of 3" + segment bar) over "It hurts" (Button `pain` variant, 1/3 width, soft red, no alarm icon) and "Set done" (primary, 2/3 width), which opens the confirm reps sheet. Full screen shows the same actions along the bottom, so "It hurts" is always reachable.
 - Pain report: the orb design (`PainOrb`, `/patient/pain-report`). "It hurts" opens it.
 - Video screen (P04) and reps sheet (P04b) are dark: wrap them in `data-theme="dark"` (values still to be copied from Figma, see `src/styles/index.css`).
 

@@ -1,5 +1,5 @@
 import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 /**
@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
  * - Stopped: the big round Play in the middle.
  * - Playing: Pause and Fullscreen top-right; tapping the video pauses it too.
  * Playing never changes anything else on the screen.
- * - Fullscreen fills the nearest relative ancestor (the screen's <main>), inside the phone frame.
+ * - Fullscreen fills the nearest relative ancestor (the screen's <main>), inside the phone frame,
+ *   with the screen's actions (footer) along the bottom.
  */
 export function ExercisePlayer({
   image,
@@ -18,6 +19,7 @@ export function ExercisePlayer({
   fullscreen,
   onPlayingChange,
   onFullscreenChange,
+  footer,
 }: {
   image: string;
   imagePosition?: string;
@@ -26,6 +28,8 @@ export function ExercisePlayer({
   fullscreen: boolean;
   onPlayingChange: (playing: boolean) => void;
   onFullscreenChange: (fullscreen: boolean) => void;
+  /** Shown along the bottom in full screen, so the exercise actions (and "It hurts") are always there. */
+  footer?: ReactNode;
 }) {
   useEffect(() => {
     if (!fullscreen) return;
@@ -99,8 +103,13 @@ export function ExercisePlayer({
         {!fullscreen && video}
       </div>
       {fullscreen && (
-        <div role="dialog" aria-label={`${title} video, full screen`} className="absolute inset-0 z-30 bg-text-primary">
-          {video}
+        <div
+          role="dialog"
+          aria-label={`${title} video, full screen`}
+          className="absolute inset-0 z-30 flex flex-col bg-text-primary"
+        >
+          <div className="relative flex-1">{video}</div>
+          {footer && <div className="shrink-0 px-16 pt-12 pb-24">{footer}</div>}
         </div>
       )}
     </>
