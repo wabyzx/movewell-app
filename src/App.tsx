@@ -1,7 +1,7 @@
-import { Link, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import PatientShell from "./patient/PatientShell";
 import PatientDailyWelcome from "./patient/screens/DailyWelcome";
-import ExercisePreview from "./patient/screens/ExercisePreview";
+import Exercise from "./patient/screens/Exercise";
 import PainReport from "./patient/screens/PainReport";
 import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
@@ -44,7 +44,8 @@ export default function App() {
         <Route path="session-flow" element={<SessionFlowToday />} />
         <Route path="session-flow/list" element={<SessionList />} />
         <Route path="session-flow/in-progress" element={<SessionInProgress />} />
-        <Route path="session-flow/preview" element={<ExercisePreview />} />
+        <Route path="session-flow/exercise/:slug" element={<Exercise />} />
+        <Route path="session-flow/preview" element={<Navigate to="/patient/session-flow/exercise/heel-slides" replace />} />
         <Route path="pain-report" element={<PainReport />} />
       </Route>
       <Route path="/physio" element={<PhysioShell />}>

@@ -1,51 +1,34 @@
-import { ChevronLeft, Lock, Play, TrendingDown } from "lucide-react";
-import { Link } from "react-router";
-import heelSlides from "../../assets/heel-slides.jpg";
+import { ChevronLeft, Play } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { Button } from "../../components/Button";
 import { ExerciseRow } from "../../components/ExerciseRow";
 import { Icon } from "../../components/Icon";
 import { SegmentBar } from "../../components/SegmentBar";
+import { EXERCISES, exerciseHref, type Exercise } from "../exercises";
 
-const TO_DO = [
-  {
-    href: "/patient/session-flow/preview",
-    image: heelSlides,
-    imagePosition: "52% 62%",
-    title: "Heel slides",
-    meta: "8 reps · 3 sets",
-    tag: { label: "Lighter today", icon: TrendingDown, tone: "green" as const },
-  },
-  {
-    href: "/patient/session-flow/preview",
-    image: heelSlides,
-    imagePosition: "40% 30%",
-    title: "Calf stretch",
-    meta: "30 s · 3 times",
-    tag: { label: "Do last", icon: Lock, tone: "neutral" as const },
-  },
-];
+// Done out of order: quad sets and ankle pumps first.
+const DONE_SLUGS = ["quad-sets", "ankle-pumps"];
+const TO_DO = EXERCISES.filter((ex) => !DONE_SLUGS.includes(ex.slug));
+const DONE = EXERCISES.filter((ex) => DONE_SLUGS.includes(ex.slug));
 
-const DONE = [
-  {
-    href: "/patient/session-flow/preview",
-    image: heelSlides,
-    imagePosition: "20% 50%",
-    title: "Quad sets",
-    meta: "10 reps · 5 s hold",
-    done: true,
-  },
-  {
-    href: "/patient/session-flow/preview",
-    image: heelSlides,
-    imagePosition: "90% 80%",
-    title: "Ankle pumps",
-    meta: "20 reps · 2 sets",
-    done: true,
-  },
-];
+function row(ex: Exercise, done?: boolean) {
+  return (
+    <ExerciseRow
+      key={ex.slug}
+      href={exerciseHref(ex.slug)}
+      image={ex.image}
+      imagePosition={ex.imagePosition}
+      title={ex.title}
+      meta={ex.meta}
+      tag={done ? undefined : ex.tag}
+      done={done}
+    />
+  );
+}
 
 /** Patient app, session flow screen 3: session in progress, done out of order. */
 export default function SessionInProgress() {
+  const navigate = useNavigate();
   return (
     <main className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col overflow-y-auto">
@@ -70,24 +53,22 @@ export default function SessionInProgress() {
 
           <p className="text-label tracking-wide text-text-secondary uppercase">To do · 2</p>
           <div className="-mt-8 divide-y divide-border-divider rounded-lg border border-border-subtle bg-surface-card">
-            {TO_DO.map((ex) => (
-              <ExerciseRow key={ex.title} {...ex} />
-            ))}
+            {TO_DO.map((ex) => row(ex))}
           </div>
 
           <p className="text-label tracking-wide text-text-secondary uppercase">Done · 2</p>
           <div className="-mt-8 divide-y divide-border-divider rounded-lg border border-border-subtle bg-surface-card">
-            {DONE.map((ex) => (
-              <ExerciseRow key={ex.title} {...ex} />
-            ))}
+            {DONE.map((ex) => row(ex, true))}
           </div>
         </div>
       </div>
       <div className="flex flex-col gap-8 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-28">
-        <Button leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}>
+        <Button
+          onClick={() => navigate(exerciseHref(TO_DO[0].slug))}
+          leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}
+        >
           Continue
         </Button>
-        <p className="text-center text-body-small text-text-secondary">Next up: Heel slides</p>
       </div>
     </main>
   );
