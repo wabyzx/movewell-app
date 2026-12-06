@@ -43,3 +43,10 @@
 .phone .overflow-y-auto > * {
   flex-shrink: 0;
 }
+/* No scrollbar inside the phone (phones don't show one either); wheel, touch and keys still scroll. */
+.phone * {
+  scrollbar-width: none;
+}
+.phone *::-webkit-scrollbar {
+  display: none;
+}
