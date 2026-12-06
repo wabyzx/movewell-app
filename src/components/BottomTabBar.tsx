@@ -11,31 +11,49 @@ const TABS: { key: Tab; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * Bottom tab bar from the session flow reference (".nav"). Only "Today" is
- * built in this app so far: Progress and Profile render in place, not as links.
+ * Floating tab bar, iOS style: a frosted pill that floats over the content, with a
+ * green "lens" behind the selected tab that slides between tabs.
+ *
+ * It is absolutely positioned at the bottom of the screen's <main> (which must be
+ * `relative`), so the scrolling area needs bottom padding (pb-120) to clear it.
+ * Only "Today" is built so far: Progress and Profile render in place, not as links.
  */
 export function BottomTabBar({ active, todayHref }: { active: Tab; todayHref: string }) {
+  const index = TABS.findIndex((t) => t.key === active);
+
   return (
-    <nav className="flex gap-4 border-t border-border-divider bg-surface-card px-16 pt-8 pb-24">
+    <nav
+      aria-label="Main"
+      className="absolute inset-x-16 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 flex rounded-full border border-border-divider bg-surface-card/85 p-4 shadow-card backdrop-blur-xl"
+    >
+      {/* The lens: one third of the bar, slid under the active tab. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-4 left-4 w-[calc((100%-8px)/3)] rounded-full bg-state-now-tint transition-transform duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none"
+        style={{ transform: `translateX(${index * 100}%)` }}
+      />
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         const content = (
           <>
             <Icon icon={tab.icon} size={24} />
-            <span className={`text-body-small ${isActive ? "font-bold" : ""}`}>{tab.label}</span>
+            <span className={isActive ? "text-label" : "text-body-small"}>{tab.label}</span>
           </>
         );
-        const className = `flex flex-1 flex-col items-center gap-2 rounded-lg py-4 ${
-          isActive
-            ? "bg-fill-subtle font-bold text-text-primary"
-            : "text-text-secondary"
+        const className = `relative flex h-56 flex-1 flex-col items-center justify-center gap-2 rounded-full ${
+          isActive ? "text-action-primary-pressed" : "text-text-secondary active:bg-fill-subtle"
         }`;
         return tab.key === "today" ? (
-          <Link key={tab.key} to={todayHref} className={className}>
+          <Link
+            key={tab.key}
+            to={todayHref}
+            aria-current={isActive ? "page" : undefined}
+            className={className}
+          >
             {content}
           </Link>
         ) : (
-          <button key={tab.key} type="button" className={className}>
+          <button key={tab.key} type="button" aria-current={isActive ? "page" : undefined} className={className}>
             {content}
           </button>
         );

@@ -21,8 +21,8 @@ export default function SessionFlowToday() {
   const [timeOfDay, setTimeOfDay] = useState<"morning" | "evening">("morning");
 
   return (
-    <main className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-8 pb-24">
+    <main className="relative flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-8 pb-120">
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
             <h1 className="text-title-large text-text-primary">Good morning, Iva</h1>
