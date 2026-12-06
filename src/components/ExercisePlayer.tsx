@@ -1,51 +1,78 @@
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
+import { useEffect } from "react";
 import { Icon } from "./Icon";
 
 /**
- * Exercise player, from P04's video area: the patient follows it while doing the set
- * (it is the exercise, not a demo). No video file yet, so the exercise photo stands in for it.
- * - ready: big Play in the middle; pressing it starts the exercise (same as the Start button).
- * - playing: exercise name and set in the top-left corner, Mute and Pause top-right.
- * - paused: the same overlay, with a "Paused" Play in the middle to carry on.
+ * Exercise player: the patient follows it while doing the set (it is the exercise, not a demo).
+ * No video file yet, so the exercise photo stands in for it.
+ * - Stopped: the big round Play in the middle.
+ * - Playing: Pause and Fullscreen top-right; tapping the video pauses it too.
+ * Playing never changes anything else on the screen.
+ * - Fullscreen fills the nearest relative ancestor (the screen's <main>), inside the phone frame.
  */
 export function ExercisePlayer({
   image,
   imagePosition = "50% 50%",
   title,
-  setLabel,
-  state,
-  muted,
-  onStart,
-  onTogglePause,
-  onToggleMute,
+  playing,
+  fullscreen,
+  onPlayingChange,
+  onFullscreenChange,
 }: {
   image: string;
   imagePosition?: string;
   title: string;
-  setLabel: string;
-  state: "ready" | "playing" | "paused";
-  muted: boolean;
-  onStart: () => void;
-  onTogglePause: () => void;
-  onToggleMute: () => void;
+  playing: boolean;
+  fullscreen: boolean;
+  onPlayingChange: (playing: boolean) => void;
+  onFullscreenChange: (fullscreen: boolean) => void;
 }) {
-  const overlayButton =
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFullscreenChange(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen, onFullscreenChange]);
+
+  const control =
     "flex size-48 items-center justify-center rounded-full bg-text-primary/60 text-text-inverse active:bg-text-primary/80";
 
-  return (
-    <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-text-primary">
+  const video = (
+    <>
       <img
         src={image}
         alt={`${title} video`}
-        className="absolute inset-0 size-full object-cover"
-        style={{ objectPosition: imagePosition }}
+        className={`absolute inset-0 size-full ${fullscreen ? "object-contain" : "object-cover"}`}
+        style={{ objectPosition: fullscreen ? "50% 50%" : imagePosition }}
       />
-
-      {state === "ready" && (
+      {playing ? (
+        <>
+          <button
+            type="button"
+            onClick={() => onPlayingChange(false)}
+            aria-label="Pause video"
+            tabIndex={-1}
+            className="absolute inset-0"
+          />
+          <div className="absolute top-12 right-12 flex gap-8">
+            <button type="button" onClick={() => onPlayingChange(false)} aria-label="Pause video" className={control}>
+              <Icon icon={Pause} filled />
+            </button>
+            <button
+              type="button"
+              onClick={() => onFullscreenChange(!fullscreen)}
+              aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+              className={control}
+            >
+              <Icon icon={fullscreen ? Minimize2 : Maximize2} />
+            </button>
+          </div>
+        </>
+      ) : (
         <button
           type="button"
-          onClick={onStart}
-          aria-label={`Start ${title}`}
+          onClick={() => onPlayingChange(true)}
+          aria-label={`Play ${title} video`}
           className="absolute inset-0 flex items-center justify-center"
         >
           <span className="flex size-64 items-center justify-center rounded-full bg-text-inverse/88 shadow-card">
@@ -53,46 +80,29 @@ export function ExercisePlayer({
           </span>
         </button>
       )}
-
-      {state !== "ready" && (
-        <>
-          {state === "paused" && (
-            <button
-              type="button"
-              onClick={onTogglePause}
-              aria-label="Carry on"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-8 bg-text-primary/45"
-            >
-              <span className="flex size-64 items-center justify-center rounded-full bg-text-inverse/88 shadow-card">
-                <Icon icon={Play} size={24} filled className="ml-2 text-text-primary" />
-              </span>
-              <span className="text-body-emphasized text-text-inverse">Paused</span>
-            </button>
-          )}
-          <div className="absolute top-12 left-12 flex flex-col rounded-sm bg-text-primary/60 px-12 py-8">
-            <span className="text-subtitle text-text-inverse">{title}</span>
-            <span className="text-body-small text-text-inverse">{setLabel}</span>
-          </div>
-          <div className="absolute top-12 right-12 flex gap-8">
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? "Sound on" : "Mute"}
-              className={overlayButton}
-            >
-              <Icon icon={muted ? VolumeX : Volume2} />
-            </button>
-            <button
-              type="button"
-              onClick={onTogglePause}
-              aria-label={state === "paused" ? "Carry on" : "Pause"}
-              className={overlayButton}
-            >
-              <Icon icon={state === "paused" ? Play : Pause} filled={state === "paused"} />
-            </button>
-          </div>
-        </>
+      {fullscreen && !playing && (
+        <button
+          type="button"
+          onClick={() => onFullscreenChange(false)}
+          aria-label="Exit full screen"
+          className={`absolute top-12 right-12 ${control}`}
+        >
+          <Icon icon={Minimize2} />
+        </button>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-text-primary">
+        {!fullscreen && video}
+      </div>
+      {fullscreen && (
+        <div role="dialog" aria-label={`${title} video, full screen`} className="absolute inset-0 z-30 bg-text-primary">
+          {video}
+        </div>
+      )}
+    </>
   );
 }

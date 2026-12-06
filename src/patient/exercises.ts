@@ -4,7 +4,7 @@ import heelSlides from "../assets/heel-slides.jpg";
 
 /**
  * Today's "Knee mobility" session: one place for the exercise list rows and the exercise screen.
- * Content in [brackets] is set by the physio; shown as sample values.
+ * Key points and mistakes are set by the physio; these are sample values.
  */
 export type Exercise = {
   slug: string;
@@ -43,10 +43,10 @@ export const EXERCISES: Exercise[] = [
     lighter: {
       title: "This exercise is lighter today",
       body: "Vesela set the rule.",
-      why: "Your knee felt sore after Thursday, so it's 8 reps instead of 10. Still within the plan Vesela set.",
+      why: "Your knee felt sore after Thursday, so it's 8 reps instead of 10.",
     },
-    keyPoints: ["Keep your heel touching the bed", "Move slowly, follow the count", "[Third key point from the physio]"],
-    mistakes: ["Lifting your heel off the bed", "Rushing the movement", "[Third common mistake from the physio]"],
+    keyPoints: ["Keep your heel touching the bed", "Move slowly, follow the count", "Stop where you feel a gentle stretch"],
+    mistakes: ["Lifting your heel off the bed", "Rushing the movement", "Holding your breath"],
   },
   {
     slug: "quad-sets",
@@ -58,8 +58,8 @@ export const EXERCISES: Exercise[] = [
     unit: "reps",
     hold: "5 s",
     meta: "10 reps · 5 s hold",
-    keyPoints: ["[Key point from the physio]", "[Key point from the physio]"],
-    mistakes: ["[Common mistake from the physio]"],
+    keyPoints: ["Lie with your leg straight on the bed", "Tighten the muscle on top of your thigh", "Press the back of your knee gently into the bed"],
+    mistakes: ["Lifting your leg off the bed", "Holding your breath"],
   },
   {
     slug: "ankle-pumps",
@@ -71,8 +71,8 @@ export const EXERCISES: Exercise[] = [
     unit: "reps",
     hold: "None",
     meta: "20 reps · 2 sets",
-    keyPoints: ["[Key point from the physio]", "[Key point from the physio]"],
-    mistakes: ["[Common mistake from the physio]"],
+    keyPoints: ["Point your toes away, then pull them back towards you", "Keep the movement smooth and steady", "Let your leg rest on the bed"],
+    mistakes: ["Moving the whole leg instead of the ankle", "Going too fast"],
   },
   {
     slug: "calf-stretch",
@@ -85,8 +85,8 @@ export const EXERCISES: Exercise[] = [
     hold: "30 s",
     meta: "30 s · 3 times",
     tag: { label: "Do last", icon: Lock, tone: "neutral" },
-    keyPoints: ["[Key point from the physio]", "[Key point from the physio]"],
-    mistakes: ["[Common mistake from the physio]"],
+    keyPoints: ["Hands on the wall, operated leg behind", "Keep your back heel on the floor", "Hold still for 30 seconds"],
+    mistakes: ["Bouncing in the stretch", "Lifting your back heel"],
   },
 ];
 

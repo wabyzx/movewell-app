@@ -1,46 +1,58 @@
-import { X } from "lucide-react";
+import { Info, X } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "./Icon";
 
 /**
- * Message card from Figma "Message card" (Tonal, no icon): title, body, an optional text action
- * ("See why") that opens more detail in place, and an optional dismiss X.
+ * Message card: title, body, an optional text action ("See why") that opens more detail in place,
+ * and an optional dismiss X. Tone "info" uses the feedback/info colours with an Info icon.
  */
 export function MessageCard({
+  tone = "neutral",
   title,
   body,
   action,
   detail,
   onDismiss,
 }: {
+  tone?: "info" | "neutral";
   title: string;
   body: string;
-  /** Text action under the body. With detail, it reveals the detail in place. */
+  /** Text action after the body. With detail, it reveals the detail in place. */
   action?: string;
   detail?: string;
   onDismiss?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const info = tone === "info";
   return (
-    <div className="relative flex w-full flex-col gap-4 rounded-md bg-fill-subtle p-16 pr-56">
-      <p className="text-body-emphasized text-text-primary">{title}</p>
-      <p className="text-body text-text-secondary">
-        {body}
-        {action && detail && !open && (
-          <>
-            {" "}
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              // Inline like Figma, with the tap area grown to 48px tall
-              className="relative text-label text-action-primary after:absolute after:-inset-x-8 after:-inset-y-12 active:text-action-primary-pressed"
-            >
-              {action}
-            </button>
-          </>
-        )}
-      </p>
-      {open && <p className="text-body text-text-primary">{detail}</p>}
+    <div
+      className={`relative flex w-full gap-12 rounded-lg border p-16 ${onDismiss ? "pr-56" : ""} ${
+        info ? "border-feedback-info-border bg-feedback-info-bg" : "border-border-subtle bg-surface-card"
+      }`}
+    >
+      {info && <Icon icon={Info} className="shrink-0 text-feedback-info" />}
+      <div className="flex flex-col gap-4">
+        <p className="text-body-emphasized text-text-primary">{title}</p>
+        <p className="text-body text-text-secondary">
+          {body}
+          {action && detail && !open && (
+            <>
+              {" "}
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                // Inline, with the tap area grown to 48px tall
+                className={`relative text-label after:absolute after:-inset-x-8 after:-inset-y-12 ${
+                  info ? "text-feedback-info-text" : "text-action-primary active:text-action-primary-pressed"
+                }`}
+              >
+                {action}
+              </button>
+            </>
+          )}
+        </p>
+        {open && <p className="text-body text-text-primary">{detail}</p>}
+      </div>
       {onDismiss && (
         <button
           type="button"

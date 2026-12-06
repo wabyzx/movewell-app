@@ -1,7 +1,5 @@
-import { ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "../../components/Button";
-import { Icon } from "../../components/Icon";
 import { MilestoneCard } from "../../components/MilestoneCard";
 import { ProgressRing } from "../../components/ProgressRing";
 
@@ -25,11 +23,7 @@ export default function DailyWelcome() {
         />
       </div>
       <div className="px-16 pb-24 pt-8">
-        <Button
-          onClick={() => navigate("/patient/session-flow")}
-          trailing={<Icon icon={ChevronRight} size={18} className="text-text-inverse" />}>
-          Check today's plan
-        </Button>
+        <Button onClick={() => navigate("/patient/session-flow")}>Check today's plan</Button>
       </div>
     </main>
   );
