@@ -18,13 +18,13 @@ export function BottomTabBar({ active, todayHref }: { active: Tab; todayHref: st
   return (
     <nav className="flex gap-4 border-t border-border-divider bg-surface-card px-16 pt-8 pb-24">
       {TABS.map((tab) => {
+        const isActive = tab.key === active;
         const content = (
           <>
             <Icon icon={tab.icon} size={24} />
-            <span className="text-body-small">{tab.label}</span>
+            <span className={`text-body-small ${isActive ? "font-bold" : ""}`}>{tab.label}</span>
           </>
         );
-        const isActive = tab.key === active;
         const className = `flex flex-1 flex-col items-center gap-2 rounded-lg py-4 ${
           isActive
             ? "bg-fill-subtle font-bold text-text-primary"

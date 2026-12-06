@@ -58,7 +58,7 @@ export function PreviewSheet({
           style={{ objectPosition: imagePosition }}
         />
         <span className="relative flex size-64 items-center justify-center rounded-full bg-text-inverse/88 shadow-card">
-          <Icon icon={Play} size={24} className="ml-2 text-text-primary" />
+          <Icon icon={Play} size={24} filled className="ml-2 text-text-primary" />
         </span>
         <span className="absolute bottom-8 left-8 inline-flex items-center gap-4 rounded-full bg-text-inverse/88 px-12 py-4 text-label text-text-primary">
           <Icon icon={Clock} size={16} />
@@ -83,7 +83,7 @@ export function PreviewSheet({
         <div className="flex gap-12 rounded-md bg-state-now-tint p-12">
           <Icon icon={TrendingDown} className="shrink-0 text-action-primary-pressed" />
           <div className="flex flex-col">
-            <b className="text-body text-action-primary-pressed">{adjustment.title}</b>
+            <b className="text-body-emphasized text-action-primary-pressed">{adjustment.title}</b>
             <span className="text-body text-text-primary">{adjustment.body}</span>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function PreviewSheet({
           </div>
         ))}
       </div>
-      <Button leading={<Icon icon={Play} size={18} className="text-text-inverse" />}>
+      <Button leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}>
         {ctaLabel}
       </Button>
     </section>

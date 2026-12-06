@@ -84,7 +84,7 @@ export default function SessionInProgress() {
         </div>
       </div>
       <div className="flex flex-col gap-8 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-28">
-        <Button leading={<Icon icon={Play} size={18} className="text-text-inverse" />}>
+        <Button leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}>
           Continue
         </Button>
         <p className="text-center text-body-small text-text-secondary">Next up: Heel slides</p>
