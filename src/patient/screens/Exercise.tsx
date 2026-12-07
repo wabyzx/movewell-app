@@ -1,5 +1,5 @@
 import { ChevronLeft } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "../../components/Button";
 import { ConfirmRepsSheet } from "../../components/ConfirmRepsSheet";
@@ -16,12 +16,18 @@ import { EXERCISES } from "../exercises";
  * The screen stays the same throughout: playing the video only shows its own controls,
  * and "Start exercise" only turns into the set progress + "It hurts" / "Set done" (which opens the reps sheet, P04b).
  * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
+ *
+ * Quick check (P02) comes before the first set. ?checked=1 means it has been answered (Quick check adds
+ * it), so "Start exercise" starts straight away; without it, "Start exercise" opens Quick check first.
+ * Prototype: that is every fresh start. In the real app the check is once per session (morning and
+ * evening), so a second exercise in the same session would start directly.
  */
 export default function Exercise() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [playing, setPlaying] = useState(false);
+  // ?play=1: arriving from Quick check after "Start exercise", so start playing as that button does.
+  const [playing, setPlaying] = useState(() => params.get("play") === "1");
   const [fullscreen, setFullscreen] = useState(false);
   const [tipDismissed, setTipDismissed] = useState(false);
 
@@ -31,6 +37,7 @@ export default function Exercise() {
   const set = Number(params.get("set")) || 0; // 0 = not started
   const confirming = params.get("confirm") === "1";
   const started = set > 0;
+  const checked = params.get("checked") === "1";
 
   const update = useCallback(
     (next: { set?: number; confirm?: boolean }) => {
@@ -48,9 +55,26 @@ export default function Exercise() {
   );
   const closeSheet = useCallback(() => update({ confirm: false }), [update]);
 
+  // Drop the one-off ?play=1 so coming back to this set later doesn't autoplay again.
+  useEffect(() => {
+    if (params.get("play") !== "1") return;
+    setParams(
+      (p) => {
+        const q = new URLSearchParams(p);
+        q.delete("play");
+        return q;
+      },
+      { replace: true },
+    );
+  }, [params, setParams]);
+
   if (!ex) return <Navigate to="/patient/session-flow/list" replace />;
 
   function start() {
+    if (!checked) {
+      navigate(`/patient/session-flow/quick-check?exercise=${ex.slug}`);
+      return;
+    }
     update({ set: 1 });
     setPlaying(true);
   }

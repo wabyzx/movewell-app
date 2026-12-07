@@ -1,5 +1,5 @@
 import { CircleAlert, Frown, Meh, Smile, X } from "lucide-react";
-import { Link } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { AuroraBackground } from "../../components/AuroraBackground";
 import { Icon } from "../../components/Icon";
 import { OptionCard } from "../../components/OptionCard";
@@ -10,9 +10,26 @@ import { EXERCISES, exerciseHref } from "../exercises";
  * A "check mode" screen, sibling of the pain report: the aurora sets it apart from home,
  * the top bar names the session and the question sits right under it, in the same place as the
  * pain report's, with the answers following.
+ *
+ * Opens from "Start session" (session list) and from "Start exercise" (?exercise=<slug>).
+ * Fine or sore continues to that exercise with ?checked=1 so it doesn't ask again: from "Start
+ * exercise" straight into set 1 with the video playing, from "Start session" to the first exercise. Prototype: it opens on
+ * every fresh start; in the real app it's once per session (morning and evening).
  */
 export default function QuickCheck() {
-  const firstExercise = exerciseHref(EXERCISES[0].slug);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const fromExercise = EXERCISES.find((ex) => ex.slug === params.get("exercise"));
+  const continueTo = fromExercise
+    ? `${exerciseHref(fromExercise.slug)}?checked=1&set=1&play=1`
+    : `${exerciseHref(EXERCISES[0].slug)}?checked=1`;
+
+  function close() {
+    // Back to where the patient came from (the session list or the exercise); opened directly, go home.
+    if (location.key !== "default") navigate(-1);
+    else navigate("/patient/session-flow");
+  }
 
   return (
     <main className="relative isolate flex flex-1 flex-col">
@@ -20,13 +37,14 @@ export default function QuickCheck() {
       <AuroraBackground className="min-[600px]:-top-44" />
 
       <div className="relative grid shrink-0 grid-cols-[48px_1fr_48px] items-center px-12 pt-4">
-        <Link
-          to="/patient/session-flow"
+        <button
+          type="button"
+          onClick={close}
           aria-label="Close"
           className="flex size-48 items-center justify-center rounded-full text-text-primary active:bg-fill-subtle"
         >
           <Icon icon={X} size={24} />
-        </Link>
+        </button>
         <span className="text-center text-subtitle text-text-primary">Morning session</span>
       </div>
 
@@ -41,13 +59,13 @@ export default function QuickCheck() {
           </div>
 
           <div role="group" aria-labelledby="quick-check-question" className="flex flex-col gap-12">
-            <OptionCard icon={Smile} tone="success" title="Fine, ready to go" to={firstExercise} />
+            <OptionCard icon={Smile} tone="success" title="Fine, ready to go" to={continueTo} />
             <OptionCard
               icon={Meh}
               tone="neutral"
               title="A bit sore, like usual"
               supportingText="The kind of soreness Vesela told you to expect"
-              to={firstExercise}
+              to={continueTo}
             />
             <OptionCard
               icon={Frown}
