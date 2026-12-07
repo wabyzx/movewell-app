@@ -27,6 +27,7 @@ export default function DailyWelcome() {
           title="1st milestone"
           percent={33}
           working="Walk without crutches"
+          frosted
         />
       </div>
       <div className="relative px-16 pb-24 pt-8">

@@ -7,6 +7,10 @@ import { useEffect, useState, type ReactNode } from "react";
  * drawn inline at its captured geometry so it can move. Colours are palette primitives, as in the
  * other illustrations (AuroraBackground, ProgressRing): they draw a picture, not UI roles.
  *
+ * `frosted`: for screens with AuroraBackground, the same material as OptionCard (translucent card
+ * fill, backdrop blur, no outline) so the glow tints through. Default is solid with border-subtle,
+ * like the other content cards.
+ *
  * Entrance: the done node pops in with its check, then the walked line draws on to the current
  * node, which travels with its tip and settles there with its halo. Reduced motion: the final state.
  */
@@ -142,14 +146,17 @@ export function MilestoneCard({
   title,
   percent,
   working,
+  frosted = false,
 }: {
   eyebrow: string;
   title: string;
   percent: number;
   working: ReactNode;
+  frosted?: boolean;
 }) {
+  const material = frosted ? "bg-surface-card/75 backdrop-blur-xl" : "border border-border-subtle bg-surface-card";
   return (
-    <div className="flex w-full flex-col gap-16 rounded-lg border border-border-subtle bg-surface-card p-16 shadow-card">
+    <div className={`flex w-full flex-col gap-16 rounded-lg p-16 shadow-card ${material}`}>
       <div className="flex w-full items-start justify-between gap-8">
         <div className="flex flex-col">
           <p className="text-body text-text-secondary">{eyebrow}</p>
