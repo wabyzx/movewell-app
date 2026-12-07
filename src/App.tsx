@@ -3,6 +3,7 @@ import PatientShell from "./patient/PatientShell";
 import PatientDailyWelcome from "./patient/screens/DailyWelcome";
 import Exercise from "./patient/screens/Exercise";
 import PainReport from "./patient/screens/PainReport";
+import QuickCheck from "./patient/screens/QuickCheck";
 import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
 import SessionList from "./patient/screens/SessionList";
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="session-flow" element={<SessionFlowToday />} />
         <Route path="session-flow/list" element={<SessionList />} />
         <Route path="session-flow/in-progress" element={<SessionInProgress />} />
+        <Route path="session-flow/quick-check" element={<QuickCheck />} />
         <Route path="session-flow/exercise/:slug" element={<Exercise />} />
         <Route path="session-flow/preview" element={<Navigate to="/patient/session-flow/exercise/heel-slides" replace />} />
         <Route path="pain-report" element={<PainReport />} />

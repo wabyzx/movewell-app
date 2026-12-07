@@ -51,7 +51,7 @@ export default function SessionList() {
       </div>
       <div className="flex flex-col gap-8 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-28">
         <Button
-          onClick={() => navigate(exerciseHref(EXERCISES[0].slug))}
+          onClick={() => navigate("/patient/session-flow/quick-check")}
           leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}
         >
           Start session
