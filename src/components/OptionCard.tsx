@@ -1,5 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-import { Link } from "react-router";
+import { Check, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import { Icon } from "./Icon";
 
 /**
@@ -15,12 +16,19 @@ import { Icon } from "./Icon";
  * - neutral: expected, nothing to act on
  * - warning: worth a closer look (amber; text-safe warning colour)
  * Red is not a tone here: red flags get their own treatment, never a card that looks like the rest.
+ *
+ * Tapping: pressed, the card settles in slightly. With `to`, a tap first shows the answer as
+ * chosen (green ring, the chip turns into a check) and navigates a moment later, so the patient
+ * sees what they picked and a slip of the thumb is noticeable.
  */
 const TONES = {
   success: "bg-feedback-success-bg text-feedback-success",
   neutral: "bg-fill-subtle text-text-secondary",
   warning: "bg-feedback-warning-bg text-feedback-warning-text",
 } as const;
+
+/** How long the chosen state stays on screen before navigating. */
+const CONFIRM_MS = 350;
 
 export function OptionCard({
   title,
@@ -37,13 +45,32 @@ export function OptionCard({
   to?: string;
   onClick?: () => void;
 }) {
-  const className =
-    "flex w-full items-center gap-12 rounded-md bg-surface-card/75 p-16 text-left shadow-card backdrop-blur-xl active:bg-fill-subtle";
+  const navigate = useNavigate();
+  const [chosen, setChosen] = useState(false);
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function choose(e: MouseEvent) {
+    // Let new-tab and modified clicks behave like a normal link.
+    if (!to || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (chosen) return;
+    setChosen(true);
+    timer.current = window.setTimeout(() => navigate(to), CONFIRM_MS);
+  }
+
+  const className = `flex w-full items-center gap-12 rounded-md p-16 text-left shadow-card backdrop-blur-xl transition duration-150 ease-out-expo active:scale-98 active:bg-surface-card motion-reduce:transition-none motion-reduce:active:scale-100 ${
+    chosen ? "bg-surface-card ring-2 ring-action-primary" : "bg-surface-card/75"
+  }`;
   const content = (
     <>
       {icon && (
-        <span className={`flex size-40 shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}>
-          <Icon icon={icon} size={24} />
+        <span
+          className={`flex size-40 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out-expo motion-reduce:transition-none ${
+            chosen ? "bg-action-primary text-text-inverse" : TONES[tone]
+          }`}
+        >
+          <Icon icon={chosen ? Check : icon} size={24} />
         </span>
       )}
       <span className="flex min-w-0 flex-col gap-4">
@@ -53,7 +80,7 @@ export function OptionCard({
     </>
   );
   return to ? (
-    <Link to={to} className={className}>
+    <Link to={to} onClick={choose} aria-current={chosen ? "true" : undefined} className={className}>
       {content}
     </Link>
   ) : (

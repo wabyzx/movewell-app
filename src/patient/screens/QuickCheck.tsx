@@ -60,7 +60,7 @@ export default function QuickCheck() {
               a lighter frosted panel, no shadow. P07 isn't built yet, so it has no action. */}
           <button
             type="button"
-            className="flex min-h-48 w-full flex-col items-center gap-4 rounded-md bg-surface-card/40 p-16 text-center active:bg-fill-subtle"
+            className="flex min-h-48 w-full flex-col items-center gap-4 rounded-md bg-surface-card/40 p-16 text-center transition duration-150 ease-out-expo active:scale-98 active:bg-surface-card/75 motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             {/* The screen's only red: a red-flag mark. The text stays text-primary. */}
             <span className="flex items-center gap-8 text-body-emphasized text-text-primary">

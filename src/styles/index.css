@@ -6,6 +6,8 @@
 /* Motion (not a design token): the slow drift of AuroraBackground's blobs. Class: animate-aurora.
    Each blob sets its own path (--x1/--y1, --x2/--y2), duration and delay inline. */
 @theme {
+  /* Confident deceleration for press and select feedback. Class: ease-out-expo. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-aurora: aurora 30s ease-in-out infinite;
   @keyframes aurora {
     /* Opacity breathes around the blobs' resting 0.7, so they never get stronger than a tint. */
