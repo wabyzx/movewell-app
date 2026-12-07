@@ -8,7 +8,8 @@ import { EXERCISES, exerciseHref } from "../exercises";
 /**
  * Patient app, P02 Quick check (v2): how it feels today, asked before the first exercise.
  * A "check mode" screen, sibling of the pain report: the aurora sets it apart from home,
- * the top bar names the session, and the question with its answers sits as one centred block.
+ * the top bar names the session and the question sits right under it, in the same place as the
+ * pain report's, with the answers following.
  */
 export default function QuickCheck() {
   const firstExercise = exerciseHref(EXERCISES[0].slug);
@@ -29,11 +30,11 @@ export default function QuickCheck() {
         <span className="text-center text-subtitle text-text-primary">Morning session</span>
       </div>
 
-      {/* my-auto centres the block in the free space and drops to 0 when it has to scroll. */}
-      <div className="relative flex flex-1 flex-col overflow-y-auto px-16 py-24">
-        <div className="my-auto flex flex-col gap-40">
+      {/* Same top spacing as the pain report (pt-4), so the question sits in the same place. */}
+      <div className="relative flex flex-1 flex-col overflow-y-auto px-16 pt-4 pb-24">
+        <div className="flex flex-col gap-32">
           <div className="flex flex-col gap-8 text-center">
-            <h1 id="quick-check-question" className="text-title-large text-balance text-text-primary">
+            <h1 id="quick-check-question" className="text-headline text-balance text-text-primary">
               Before you start, how does it feel today?
             </h1>
             <p className="text-body text-text-secondary">Compared with a normal day. One tap is enough.</p>
