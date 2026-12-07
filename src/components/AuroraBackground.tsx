@@ -1,55 +1,65 @@
 import type { CSSProperties } from "react";
 
 /**
- * Soft, slowly drifting aurora behind a screen. Decorative only: it sits absolutely inside
- * a `relative` parent, ignores taps and is hidden from screen readers. Put the screen's
- * content after it (also `relative`) so the content paints on top.
+ * Soft, slowly drifting aurora behind a screen: a few large radial glows in light green that
+ * float around and overlap. Decorative only: it sits absolutely inside a `relative` parent,
+ * ignores taps and is hidden from screen readers. Put the screen's content after it (also
+ * `relative`) so the content paints on top.
  *
- * Based on Aceternity UI's "Aurora Background", rebuilt for this project:
- * - light green from our palette instead of Tailwind blues and violets, and stripes in
- *   bg/screen so it blends into the screen colour (no light/dark invert trick),
+ * Started from Aceternity UI's "Aurora Background", rebuilt for this project:
+ * - radial glows instead of the striped band, in the lightest greens of our palette,
  * - a background layer, not a wrapper with its own <main> and 100vh height (screens own
  *   their layout, see CLAUDE.md),
- * - no `cn` helper and no Tailwind v3 config plugin: the colours are our token variables,
- *   the animation is `animate-aurora` in src/styles/index.css,
+ * - no `cn` helper and no Tailwind v3 config plugin: colours are our token variables,
+ *   the motion is `animate-aurora` in src/styles/index.css,
  * - it stands still for people who ask for reduced motion.
+ *
+ * Colours are primitives on purpose: these are decorative washes, and the matching semantic
+ * roles (state/now-tint, feedback/success-bg) mean something else.
  */
 
-// Stripes in the screen colour cut the aurora into soft bands.
-const STRIPES =
-  "repeating-linear-gradient(100deg, var(--color-bg-screen) 0%, var(--color-bg-screen) 7%, transparent 10%, transparent 12%, var(--color-bg-screen) 16%)";
+type Blob = {
+  color: string;
+  /** Position and size in % of the screen; size is the width, the glow is a circle. */
+  top: string;
+  left: string;
+  size: string;
+  /** Drift path: two waypoints, in % of the blob's own size. */
+  path: [string, string, string, string];
+  duration: string;
+  delay: string;
+};
 
-// Primitives on purpose: these are decorative washes, and the matching semantic roles
-// (state/now, state/now-tint, feedback/success-bg) mean something else.
-const AURORA =
-  "repeating-linear-gradient(100deg, var(--color-dial-green-200) 10%, var(--color-deep-green-100) 15%, var(--color-dial-green-100) 20%, var(--color-dial-green-50) 25%, var(--color-dial-green-200) 30%)";
+const BLOBS: Blob[] = [
+  { color: "var(--color-dial-green-200)", top: "-15%", left: "35%", size: "90%", path: ["-20%", "15%", "10%", "25%"], duration: "28s", delay: "0s" },
+  { color: "var(--color-deep-green-100)", top: "25%", left: "-40%", size: "100%", path: ["25%", "-10%", "15%", "20%"], duration: "34s", delay: "-8s" },
+  { color: "var(--color-dial-green-100)", top: "55%", left: "30%", size: "95%", path: ["-25%", "-15%", "10%", "-25%"], duration: "31s", delay: "-15s" },
+  { color: "var(--color-dial-green-200)", top: "80%", left: "-20%", size: "80%", path: ["20%", "-20%", "35%", "5%"], duration: "37s", delay: "-21s" },
+];
 
-// Strongest in the top right corner, gone by the lower half.
-const MASK = "radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%)";
-
-export function AuroraBackground({
-  showRadialGradient = true,
-  className = "",
-}: {
-  showRadialGradient?: boolean;
-  /** Extra classes for the layer, e.g. a negative top to bleed under the status bar. */
-  className?: string;
-}) {
-  const vars = {
-    "--aurora-stripes": STRIPES,
-    "--aurora-colors": AURORA,
-    ...(showRadialGradient && {
-      maskImage: MASK,
-      WebkitMaskImage: MASK,
-    }),
-  } as CSSProperties;
-
+export function AuroraBackground({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`.trim()}>
-      <div
-        style={vars}
-        className="absolute -inset-48 blur-[24px] will-change-transform [background-image:var(--aurora-stripes),var(--aurora-colors)] [background-position:50%_50%,50%_50%] [background-size:300%,200%] after:absolute after:inset-0 after:mix-blend-multiply after:content-[''] after:[background-image:var(--aurora-stripes),var(--aurora-colors)] after:[background-size:200%,100%] after:animate-aurora motion-reduce:after:animate-none"
-      />
+      {BLOBS.map((b, i) => (
+        <div
+          key={i}
+          className="absolute aspect-square rounded-full opacity-70 will-change-transform animate-aurora motion-reduce:animate-none"
+          style={
+            {
+              top: b.top,
+              left: b.left,
+              width: b.size,
+              background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`,
+              "--x1": b.path[0],
+              "--y1": b.path[1],
+              "--x2": b.path[2],
+              "--y2": b.path[3],
+              animationDuration: b.duration,
+              animationDelay: b.delay,
+            } as CSSProperties
+          }
+        />
+      ))}
     </div>
   );
 }

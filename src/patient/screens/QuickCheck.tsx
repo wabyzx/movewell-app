@@ -12,7 +12,7 @@ export default function QuickCheck() {
   return (
     <main className="relative isolate flex flex-1 flex-col">
       {/* In the desktop phone frame, bleed up under the 44px status bar. */}
-      <AuroraBackground showRadialGradient={false} className="min-[600px]:-top-44" />
+      <AuroraBackground className="min-[600px]:-top-44" />
 
       <div className="relative flex flex-1 flex-col overflow-y-auto">
         <div className="flex items-center justify-between px-16 py-8">

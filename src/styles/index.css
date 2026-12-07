@@ -3,15 +3,20 @@
 @import "@fontsource/sofia-sans/400.css";
 @import "@fontsource/sofia-sans/700.css";
 
-/* Motion (not a design token): the slow drift of AuroraBackground. Class: animate-aurora */
+/* Motion (not a design token): the slow drift of AuroraBackground's blobs. Class: animate-aurora.
+   Each blob sets its own path (--x1/--y1, --x2/--y2), duration and delay inline. */
 @theme {
-  --animate-aurora: aurora 60s linear infinite;
+  --animate-aurora: aurora 30s ease-in-out infinite;
   @keyframes aurora {
-    from {
-      background-position: 50% 50%, 50% 50%;
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
     }
-    to {
-      background-position: 350% 50%, 350% 50%;
+    33% {
+      transform: translate(var(--x1), var(--y1)) scale(1.1);
+    }
+    66% {
+      transform: translate(var(--x2), var(--y2)) scale(0.9);
     }
   }
 }
