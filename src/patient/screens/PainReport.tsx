@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
@@ -39,10 +39,6 @@ export default function PainReport() {
   const navigate = useNavigate();
   const location = useLocation();
   const [value, setValue] = useState<number | null>(null);
-  const [saved, setSaved] = useState(false);
-  const savedTimer = useRef<number>(undefined);
-
-  useEffect(() => () => window.clearTimeout(savedTimer.current), []);
 
   function close() {
     // Back to where the patient came from; opened directly, go to the session.
@@ -51,14 +47,11 @@ export default function PainReport() {
   }
   function onChange(v: number) {
     setValue(v);
-    setSaved(false);
   }
-  // Nothing to send it to yet: confirm in place, as the prototype does.
+  // Nothing to send the report to yet: for the prototype, Continue goes back to the home page.
   function onContinue() {
     if (value == null) return;
-    setSaved(true);
-    window.clearTimeout(savedTimer.current);
-    savedTimer.current = window.setTimeout(() => setSaved(false), 1800);
+    navigate("/patient/session-flow");
   }
 
   const valueText =
@@ -96,7 +89,7 @@ export default function PainReport() {
 
       <div className="flex shrink-0 flex-col gap-4 px-16 pt-8 pb-16">
         <Button aria-disabled={value == null} onClick={onContinue} className="aria-disabled:opacity-40">
-          {saved && value != null ? `Saved: ${value}, ${band(value).name.toLowerCase()}` : "Continue"}
+          Continue
         </Button>
         <Button variant="text">It’s not pain, something else feels wrong</Button>
       </div>

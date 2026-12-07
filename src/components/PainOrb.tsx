@@ -99,14 +99,16 @@ const FS = [
   "    t += dt;",
   "  }",
   "  float alpha = 1.0 - T;",
-  /* a faint clear glass shell with a highlight */
+  /* a faint clear glass shell with a highlight; it fades out as the spikes grow (3 to 6), because
+     the shell's radius grows with them and at high levels it read as a separate circle around the orb */
+  "  float shell = 1.0 - smoothstep(3.0, 6.0, u_p);",
   "  vec3 nb = normalize(ro + rd*t0);",
   "  vec3 l = normalize(vec3(-0.5, 0.75, 0.6));",
   "  float fr = pow(1.0 - abs(dot(rd, nb)), 3.0);",
-  "  float shA = fr*0.32*(0.5 + 0.5*u_k);",
+  "  float shA = fr*0.32*(0.5 + 0.5*u_k)*shell;",
   "  vec3 sc = mix(u_rim, vec3(1.0), 0.4);",
   "  col = sc*shA + col*(1.0 - shA); alpha = shA + alpha*(1.0 - shA);",
-  "  float sp = pow(max(dot(reflect(rd, nb), l), 0.0), 36.0)*0.75 + pow(max(dot(reflect(rd, nb), l), 0.0), 5.0)*0.06;",
+  "  float sp = (pow(max(dot(reflect(rd, nb), l), 0.0), 36.0)*0.75 + pow(max(dot(reflect(rd, nb), l), 0.0), 5.0)*0.06)*shell;",
   "  col += vec3(sp); alpha = min(1.0, alpha + sp);",
   "  col += (h2(gl_FragCoord.xy*1.37) - 0.5)*0.07*alpha;",
   "  gl_FragColor = vec4(max(col, 0.0), alpha);",
