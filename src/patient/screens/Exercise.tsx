@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { Button } from "../../components/Button";
 import { ConfirmRepsSheet } from "../../components/ConfirmRepsSheet";
 import { ExercisePlayer } from "../../components/ExercisePlayer";
+import { FloatingActions } from "../../components/FloatingActions";
 import { Icon } from "../../components/Icon";
 import { MessageCard } from "../../components/MessageCard";
 import { SegmentBar } from "../../components/SegmentBar";
@@ -141,7 +142,7 @@ export default function Exercise() {
         footer={actions(true)}
       />
 
-      <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-16 pb-24">
+      <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-16 pb-(--floating-actions-height)">
         {ex.lighter && !tipDismissed && (
           <MessageCard
             tone="info"
@@ -164,7 +165,7 @@ export default function Exercise() {
         <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
       </div>
 
-      <div className="shrink-0 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-24">{actions()}</div>
+      <FloatingActions>{actions()}</FloatingActions>
 
       {confirming && started && (
         <ConfirmRepsSheet key={set} target={ex.reps} unit={ex.unit} onConfirm={confirmSet} onClose={closeSheet} />

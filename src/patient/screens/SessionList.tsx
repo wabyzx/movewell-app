@@ -1,6 +1,7 @@
 import { ChevronLeft, Play, Shuffle } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "../../components/Button";
+import { FloatingActions } from "../../components/FloatingActions";
 import { ExerciseRow } from "../../components/ExerciseRow";
 import { Icon } from "../../components/Icon";
 import { SegmentBar } from "../../components/SegmentBar";
@@ -10,8 +11,8 @@ import { EXERCISES, exerciseHref } from "../exercises";
 export default function SessionList() {
   const navigate = useNavigate();
   return (
-    <main className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col overflow-y-auto">
+    <main className="relative flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col overflow-y-auto pb-(--floating-actions-height)">
         <div className="top flex items-center gap-4 pt-8">
           <Link
             to="/patient/session-flow"
@@ -49,14 +50,14 @@ export default function SessionList() {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-8 border-t border-border-subtle bg-bg-screen px-16 pt-12 pb-28">
+      <FloatingActions>
         <Button
           onClick={() => navigate("/patient/session-flow/quick-check")}
           leading={<Icon icon={Play} size={18} filled className="text-text-inverse" />}
         >
           Start session
         </Button>
-      </div>
+      </FloatingActions>
     </main>
   );
 }
