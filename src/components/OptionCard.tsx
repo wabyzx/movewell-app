@@ -15,7 +15,8 @@ import { Icon } from "./Icon";
  * - success: all good, green
  * - neutral: expected, nothing to act on
  * - warning: worth a closer look (amber; text-safe warning colour)
- * Red is not a tone here: red flags get their own treatment, never a card that looks like the rest.
+ * - redFlag: something may be wrong. The only red: a red chip and a soft red outline mark the
+ *   card; its text stays text-primary (red is for pain and red flags only, see CLAUDE.md).
  *
  * Tapping: pressed, the card settles in slightly. With `to`, a tap first shows the answer as
  * chosen (green ring, the chip turns into a check) and navigates a moment later, so the patient
@@ -25,6 +26,7 @@ const TONES = {
   success: "bg-feedback-success-bg text-feedback-success",
   neutral: "bg-fill-subtle text-text-secondary",
   warning: "bg-feedback-warning-bg text-feedback-warning-text",
+  redFlag: "bg-feedback-error-bg text-feedback-error",
 } as const;
 
 /** How long the chosen state stays on screen before navigating. */
@@ -60,7 +62,9 @@ export function OptionCard({
   }
 
   const className = `flex w-full items-center gap-12 rounded-md p-16 text-left shadow-card backdrop-blur-xl transition duration-150 ease-out-expo active:scale-98 active:bg-surface-card motion-reduce:transition-none motion-reduce:active:scale-100 ${
-    chosen ? "bg-surface-card ring-2 ring-action-primary" : "bg-surface-card/75"
+    chosen
+      ? "bg-surface-card ring-2 ring-action-primary"
+      : `bg-surface-card/75 ${tone === "redFlag" ? "ring-1 ring-inset ring-feedback-error-border" : ""}`
   }`;
   const content = (
     <>

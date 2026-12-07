@@ -54,23 +54,14 @@ export default function QuickCheck() {
               supportingText="We'll ask how much, then follow Vesela's rules"
               to="/patient/pain-report"
             />
+            {/* P07 "Something feels wrong" isn't built yet, so this card has no action. */}
+            <OptionCard
+              icon={CircleAlert}
+              tone="redFlag"
+              title="Something feels wrong"
+              supportingText="Swelling, a new kind of pain, or anything that worries you"
+            />
           </div>
-
-          {/* Set apart from the everyday answers, like the pain report's "something else feels wrong":
-              a lighter frosted panel, no shadow. P07 isn't built yet, so it has no action. */}
-          <button
-            type="button"
-            className="flex min-h-48 w-full flex-col items-center gap-4 rounded-md bg-surface-card/40 p-16 text-center transition duration-150 ease-out-expo active:scale-98 active:bg-surface-card/75 motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
-            {/* The screen's only red: a red-flag mark. The text stays text-primary. */}
-            <span className="flex items-center gap-8 text-body-emphasized text-text-primary">
-              <Icon icon={CircleAlert} size={24} className="text-feedback-error" />
-              Something feels wrong
-            </span>
-            <span className="text-body text-pretty text-text-secondary">
-              Swelling, a new kind of pain, or anything that worries you
-            </span>
-          </button>
 
           <p className="text-center text-body text-pretty text-text-secondary">
             This takes a second and helps Vesela see how you are between visits.
