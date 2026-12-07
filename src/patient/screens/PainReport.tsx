@@ -79,7 +79,7 @@ export default function PainReport() {
       </div>
 
       <div className="flex flex-1 flex-col gap-12 overflow-x-hidden overflow-y-auto px-16 pt-4">
-        <h1 className="relative z-10 text-center text-title-large text-text-primary">
+        <h1 className="relative z-10 text-center text-headline text-balance text-text-primary">
           How much does it hurt right now?
         </h1>
         <PainOrb value={value} className="min-h-160 flex-1" />
