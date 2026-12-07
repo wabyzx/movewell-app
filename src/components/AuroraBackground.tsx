@@ -31,10 +31,10 @@ type Blob = {
 };
 
 const BLOBS: Blob[] = [
-  { color: "var(--color-dial-green-200)", top: "-15%", left: "35%", size: "90%", path: ["-20%", "15%", "10%", "25%"], duration: "28s", delay: "0s" },
-  { color: "var(--color-deep-green-100)", top: "25%", left: "-40%", size: "100%", path: ["25%", "-10%", "15%", "20%"], duration: "34s", delay: "-8s" },
-  { color: "var(--color-dial-green-100)", top: "55%", left: "30%", size: "95%", path: ["-25%", "-15%", "10%", "-25%"], duration: "31s", delay: "-15s" },
-  { color: "var(--color-dial-green-200)", top: "80%", left: "-20%", size: "80%", path: ["20%", "-20%", "35%", "5%"], duration: "37s", delay: "-21s" },
+  { color: "var(--color-dial-green-200)", top: "-15%", left: "35%", size: "85%", path: ["-45%", "25%", "5%", "45%"], duration: "14s", delay: "0s" },
+  { color: "var(--color-deep-green-100)", top: "25%", left: "-40%", size: "95%", path: ["50%", "-20%", "30%", "35%"], duration: "18s", delay: "-5s" },
+  { color: "var(--color-dial-green-100)", top: "55%", left: "30%", size: "90%", path: ["-50%", "-25%", "10%", "-45%"], duration: "16s", delay: "-9s" },
+  { color: "var(--color-dial-green-200)", top: "80%", left: "-20%", size: "75%", path: ["45%", "-40%", "60%", "5%"], duration: "19s", delay: "-12s" },
 ];
 
 export function AuroraBackground({ className = "" }: { className?: string }) {
