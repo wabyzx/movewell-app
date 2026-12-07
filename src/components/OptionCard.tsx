@@ -4,7 +4,9 @@ import { Icon } from "./Icon";
 
 /**
  * Option card from Figma "Option card": a title and optional supporting text, full width,
- * outlined, the whole card is the tap target. No chevron (it's a choice, not a row).
+ * the whole card is the tap target. No chevron (it's a choice, not a row).
+ * Frosted, like the floating tab bar: a translucent card fill with a backdrop blur and
+ * shadow-card, no outline, so a screen background (e.g. AuroraBackground) tints through.
  * Give `to` to navigate, or `onClick` for an answer that stays on the screen.
  *
  * Optional leading `icon` in a round tinted chip. `tone` says where the answer sits on a
@@ -36,7 +38,7 @@ export function OptionCard({
   onClick?: () => void;
 }) {
   const className =
-    "flex w-full items-center gap-12 rounded-md border border-border-subtle bg-surface-card p-16 text-left active:bg-fill-subtle";
+    "flex w-full items-center gap-12 rounded-md bg-surface-card/75 p-16 text-left shadow-card backdrop-blur-xl active:bg-fill-subtle";
   const content = (
     <>
       {icon && (
@@ -46,7 +48,7 @@ export function OptionCard({
       )}
       <span className="flex min-w-0 flex-col gap-4">
         <span className="text-subtitle text-text-primary">{title}</span>
-        {supportingText && <span className="text-body text-text-secondary">{supportingText}</span>}
+        {supportingText && <span className="text-body text-pretty text-text-secondary">{supportingText}</span>}
       </span>
     </>
   );
