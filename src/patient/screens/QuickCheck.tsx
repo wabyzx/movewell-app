@@ -8,7 +8,7 @@ import { EXERCISES, exerciseHref } from "../exercises";
 /**
  * Patient app, P02 Quick check (v2): how it feels today, asked before the first exercise.
  * A "check mode" screen, sibling of the pain report: the aurora sets it apart from home,
- * the top bar names the session, the question is centred and the answers sit low, in thumb reach.
+ * the top bar names the session, and the question with its answers sits as one centred block.
  */
 export default function QuickCheck() {
   const firstExercise = exerciseHref(EXERCISES[0].slug);
@@ -29,15 +29,16 @@ export default function QuickCheck() {
         <span className="text-center text-subtitle text-text-primary">Morning session</span>
       </div>
 
-      <div className="relative flex flex-1 flex-col gap-40 overflow-y-auto px-16 pt-24 pb-16">
-        <div className="flex flex-col gap-8 text-center">
-          <h1 id="quick-check-question" className="text-title-large text-balance text-text-primary">
-            Before you start, how does it feel today?
-          </h1>
-          <p className="text-body text-text-secondary">Compared with a normal day. One tap is enough.</p>
-        </div>
+      {/* my-auto centres the block in the free space and drops to 0 when it has to scroll. */}
+      <div className="relative flex flex-1 flex-col overflow-y-auto px-16 py-24">
+        <div className="my-auto flex flex-col gap-40">
+          <div className="flex flex-col gap-8 text-center">
+            <h1 id="quick-check-question" className="text-title-large text-balance text-text-primary">
+              Before you start, how does it feel today?
+            </h1>
+            <p className="text-body text-text-secondary">Compared with a normal day. One tap is enough.</p>
+          </div>
 
-        <div className="mt-auto flex flex-col gap-24">
           <div role="group" aria-labelledby="quick-check-question" className="flex flex-col gap-12">
             <OptionCard icon={Smile} tone="success" title="Fine, ready to go" to={firstExercise} />
             <OptionCard
@@ -62,10 +63,6 @@ export default function QuickCheck() {
               supportingText="Swelling, a new kind of pain, or anything that worries you"
             />
           </div>
-
-          <p className="text-center text-body text-pretty text-text-secondary">
-            This takes a second and helps Vesela see how you are between visits.
-          </p>
         </div>
       </div>
     </main>
