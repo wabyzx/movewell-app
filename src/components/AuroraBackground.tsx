@@ -22,29 +22,33 @@ const STRIPES =
 // Primitives on purpose: these are decorative washes, and the matching semantic roles
 // (state/now, state/now-tint, feedback/success-bg) mean something else.
 const AURORA =
-  "repeating-linear-gradient(100deg, var(--color-dial-green-300) 10%, var(--color-deep-green-200) 15%, var(--color-dial-green-200) 20%, var(--color-dial-green-50) 25%, var(--color-dial-green-400) 30%)";
+  "repeating-linear-gradient(100deg, var(--color-dial-green-200) 10%, var(--color-deep-green-100) 15%, var(--color-dial-green-100) 20%, var(--color-dial-green-50) 25%, var(--color-dial-green-200) 30%)";
 
-// Strongest in the top right corner, gone by the lower half. The second gradient fades the
-// very top edge so there is no hard line under the status bar.
-const MASK = "radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%), linear-gradient(to bottom, transparent, black 48px)";
+// Strongest in the top right corner, gone by the lower half.
+const MASK = "radial-gradient(ellipse at 100% 0%, black 10%, transparent 70%)";
 
-export function AuroraBackground({ showRadialGradient = true }: { showRadialGradient?: boolean }) {
+export function AuroraBackground({
+  showRadialGradient = true,
+  className = "",
+}: {
+  showRadialGradient?: boolean;
+  /** Extra classes for the layer, e.g. a negative top to bleed under the status bar. */
+  className?: string;
+}) {
   const vars = {
     "--aurora-stripes": STRIPES,
     "--aurora-colors": AURORA,
     ...(showRadialGradient && {
       maskImage: MASK,
       WebkitMaskImage: MASK,
-      maskComposite: "intersect",
-      WebkitMaskComposite: "source-in",
     }),
   } as CSSProperties;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`.trim()}>
       <div
         style={vars}
-        className="absolute -inset-12 opacity-80 blur-[10px] will-change-transform [background-image:var(--aurora-stripes),var(--aurora-colors)] [background-position:50%_50%,50%_50%] [background-size:300%,200%] after:absolute after:inset-0 after:mix-blend-multiply after:content-[''] after:[background-image:var(--aurora-stripes),var(--aurora-colors)] after:[background-size:200%,100%] after:animate-aurora motion-reduce:after:animate-none"
+        className="absolute -inset-48 blur-[24px] will-change-transform [background-image:var(--aurora-stripes),var(--aurora-colors)] [background-position:50%_50%,50%_50%] [background-size:300%,200%] after:absolute after:inset-0 after:mix-blend-multiply after:content-[''] after:[background-image:var(--aurora-stripes),var(--aurora-colors)] after:[background-size:200%,100%] after:animate-aurora motion-reduce:after:animate-none"
       />
     </div>
   );

@@ -11,16 +11,23 @@ export default function QuickCheck() {
 
   return (
     <main className="relative isolate flex flex-1 flex-col">
-      <AuroraBackground />
+      {/* In the desktop phone frame, bleed up under the 44px status bar. */}
+      <AuroraBackground className="min-[600px]:-top-44" />
 
       <div className="relative flex flex-1 flex-col overflow-y-auto">
-        <div className="flex items-center px-16 py-8">
+        <div className="flex items-center justify-between px-16 py-8">
           <Link
             to="/patient/session-flow"
             aria-label="Close"
             className="flex size-48 items-center justify-center rounded-full active:bg-fill-subtle"
           >
             <Icon icon={X} size={24} className="text-text-primary" />
+          </Link>
+          <Link
+            to={firstExercise}
+            className="flex min-h-48 items-center px-8 text-body-emphasized text-text-secondary active:text-text-primary"
+          >
+            Skip
           </Link>
         </div>
 

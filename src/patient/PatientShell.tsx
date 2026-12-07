@@ -15,7 +15,8 @@ export default function PatientShell() {
   return (
     <div className="flex h-dvh w-full items-center justify-center bg-graphite-200 min-[600px]:p-24">
       <div className="phone flex h-full w-full flex-col overflow-hidden bg-bg-screen min-[600px]:h-[min(844px,calc(100dvh-48px))] min-[600px]:w-[390px] min-[600px]:rounded-[44px] min-[600px]:shadow-[0_0_0_10px_var(--color-graphite-900),0_24px_64px_rgb(42_45_47/0.35)]">
-        <div className="hidden h-44 shrink-0 items-center justify-between px-24 text-text-primary min-[600px]:flex">
+        {/* relative z-10: stays above a screen background that bleeds up under it (AuroraBackground). */}
+        <div className="relative z-10 hidden h-44 shrink-0 items-center justify-between px-24 text-text-primary min-[600px]:flex">
           <span className="text-body-emphasized">9:41</span>
           <span className="flex items-center gap-4">
             <Icon icon={Signal} size={16} />
