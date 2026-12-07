@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { CircleAlert, Frown, Meh, Smile, X } from "lucide-react";
 import { Link } from "react-router";
 import { AuroraBackground } from "../../components/AuroraBackground";
 import { Icon } from "../../components/Icon";
@@ -39,13 +39,17 @@ export default function QuickCheck() {
 
         <div className="mt-auto flex flex-col gap-24">
           <div role="group" aria-labelledby="quick-check-question" className="flex flex-col gap-12">
-            <OptionCard title="Fine, ready to go" to={firstExercise} />
+            <OptionCard icon={Smile} tone="success" title="Fine, ready to go" to={firstExercise} />
             <OptionCard
+              icon={Meh}
+              tone="neutral"
               title="A bit sore, like usual"
               supportingText="The kind of soreness Vesela told you to expect"
               to={firstExercise}
             />
             <OptionCard
+              icon={Frown}
+              tone="warning"
               title="More pain than usual"
               supportingText="We'll ask how much, then follow Vesela's rules"
               to="/patient/pain-report"
@@ -58,7 +62,11 @@ export default function QuickCheck() {
             type="button"
             className="flex min-h-48 w-full flex-col items-center gap-2 rounded-md px-16 py-8 text-center active:bg-fill-subtle"
           >
-            <span className="text-body-emphasized text-action-primary">Something feels wrong</span>
+            {/* The screen's only red: a red-flag mark. The text stays text-primary. */}
+            <span className="flex items-center gap-8 text-body-emphasized text-text-primary">
+              <Icon icon={CircleAlert} size={24} className="text-feedback-error" />
+              Something feels wrong
+            </span>
             <span className="text-body text-text-secondary">
               Swelling, a new kind of pain, or anything that worries you
             </span>
