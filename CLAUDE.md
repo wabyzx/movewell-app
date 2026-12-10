@@ -33,18 +33,20 @@ npm run build    # type check + production build
    - `text-feedback-error-text`, `bg-feedback-error-bg`, `border-feedback-error-border` (same pattern for success, warning, info)
 3. **Spacing is in pixels, matching Figma:** `p-16` = 16px, `gap-8` = 8px, `h-56` = 56px. Use the 8px scale: 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 120.
 4. **Radius:** `rounded-sm` 8, `rounded-md` 12, `rounded-lg` 16, `rounded-full`. Nothing else. **Shadow:** `shadow-card` only.
+   - **Cards, radius by role:** content containers (week card, tip list, exercise list, milestone card) are `rounded-lg`; tappable answer cards (`OptionCard`) are `rounded-md`. Both come from Figma, so the mix is on purpose.
+   - **Cards, material by background:** on a plain screen a card is solid: `bg-surface-card` + `border border-border-subtle`. On a screen with `AuroraBackground` (Quick check, Daily welcome) it is frosted: `bg-surface-card/75 backdrop-blur-xl shadow-card`, no outline, so the glow tints through (`OptionCard` always, `MilestoneCard frosted`). Never mix the two materials on one screen.
 5. **Type:** one class sets size, line height and weight: `text-display-large` 64/72, `text-display` 48/56, `text-headline` 28/36, `text-title-large` 24/32, `text-title` 20/28, `text-subtitle` 17/24, `text-body` 16/24, `text-body-emphasized` 16/24 bold, `text-body-small` 14/20, `text-label` 14/20 bold. Body text never under 16. Nothing under 14.
 6. **Contrast:** text at least 4.5:1. `text-secondary` is Graphite 700 because 600 fails on the screen background. `border-strong` (Graphite 500) is for borders and icons only. `state/now` is a fill only, never text or thin lines. Warning text uses `feedback-warning-text`, never the yellow base.
-7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain and red flags**, never decorative.
-8. **Icons:** always through `<Icon icon={...} />` from `src/components/Icon.tsx`. Back is `ChevronLeft`. The Help FAB uses a medical cross. Icons on dark fills sit inside `text-text-inverse`.
+7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain, red flags and "don't do this" marks** (e.g. the red X on an exercise's Common mistakes), never decorative. Only the mark is red, its text stays `text-primary`.
+8. **Icons:** always through `<Icon icon={...} />` from `src/components/Icon.tsx`. Back is `ChevronLeft`. The Help FAB uses a medical cross. Icons on dark fills sit inside `text-text-inverse`. **No chevrons inside buttons** (no `ChevronRight` as a Button's `trailing`); chevrons belong only on tappable rows and cards.
 
 ## Patient app rules
 - Mobile only. 390 design width, works from 360 to 430. Grid: 4 columns, 16px margins (`px-16`), 8px gutters.
 - **No hover styles.** Pressed is the only feedback: use `active:` classes, never `hover:`.
 - Touch targets at least 48px. One primary action per screen.
-- Screens: top bar, scrolling content, fixed bottom bar where Figma has one. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
-- The exercise card's play button is the start. There is no separate Start button.
-- Pain scale design is on hold: show a placeholder "Pain scale, new design coming" where it would go.
+- Screens: top bar, scrolling content, fixed bottom bar where the design has one. Structure every screen as `<main className="flex flex-1 flex-col">` with ONE scrolling area (`flex-1 overflow-y-auto`) and the bottom bar as its sibling. Never use `position: fixed` or `h-screen`/`min-h-dvh` inside a screen: PatientShell shows the app in a 390x844 phone frame on desktop (full screen on a phone) and only the scrolling area may scroll. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
+- Exercise screen (`/patient/session-flow/exercise/:slug`): a full screen, never a sheet. Playing the video only shows its own controls (Pause, Full screen); nothing else on the screen changes. "Start exercise" turns into a set progress line ("Set 2 of 3" + segment bar) over "It hurts" (Button `pain` variant, 1/3 width, soft red, no alarm icon) and "Set done" (primary, 2/3 width), which opens the confirm reps sheet. Full screen shows the same actions along the bottom, so "It hurts" is always reachable.
+- Pain report: the orb design (`PainOrb`, `/patient/pain-report`). "It hurts" opens it.
 - Video screen (P04) and reps sheet (P04b) are dark: wrap them in `data-theme="dark"` (values still to be copied from Figma, see `src/styles/index.css`).
 
 ## Physio workspace: direction NOT final
@@ -58,10 +60,12 @@ The tokens and rules above come from the patient app. The physio UI direction (n
 - Say **"consistency"**, never "adherence".
 - No long dashes (em dashes) in UI copy. Use a comma, colon or full stop.
 - Calm, gentle, plain language for patients. Some are older, in pain or anxious.
-- Use the exact copy from the spec or Figma. Content in [brackets] is filled in by the physio, show it as sample values.
+- Use the exact copy from the spec or Figma. Content the physio sets (key points, mistakes, doses) is shown as realistic sample copy. Never ship wireframe copy, [bracket] placeholders or wireframe UI (grey fills, black buttons): rebuild with our tokens and components.
 - Bulgarian copy: set `lang="bg"` on the element so Sofia Sans uses Bulgarian letterforms.
 
 ## Building a screen from Figma
+Patient components live on the Figma page **Patient Library** (every colour bound to the "Semantic Patient" variables, text styles, shadow/card and material/frosted effect styles), and the patient screens built from them on **Patient Screens**. Figma variable names now match the code names (Figma `surface/card` = class `bg-surface-card`). Component names match `src/components/` (Button, Exercise row = ExerciseRow, and so on).
+
 Use `/build-screen <figma link>`. In short:
 1. Read the frame with the Figma MCP (`get_design_context` and `get_screenshot` on the node).
 2. Treat the generated code as a reference only. Rebuild it with our tokens, our components and flex/grid layout. Never copy absolute positions or raw hex values.

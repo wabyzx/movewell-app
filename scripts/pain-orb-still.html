@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Renders one still frame of the PainOrb for the no-WebGL fallback (src/assets/pain-orb/).
+  With `npm run dev` running, for each level (0..10, or "unset"):
+    msedge --headless=new --disable-gpu-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --force-device-scale-factor=1
+      --hide-scrollbars --default-background-color=00000000 --window-size=480,480 --virtual-time-budget=3000
+      --screenshot=src/assets/pain-orb/7.png "http://localhost:5173/scripts/pain-orb-still.html?level=7"
+-->
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:transparent}canvas{display:block;width:480px;height:480px}</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { drawPainOrbStill } from "/src/components/PainOrb.tsx";
+  const q = new URLSearchParams(location.search).get("level");
+  const level = q == null || q === "unset" ? null : Number(q);
+  drawPainOrbStill(document.getElementById("c"), level, 480);
+</script>

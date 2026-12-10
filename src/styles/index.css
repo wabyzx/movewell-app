@@ -3,6 +3,30 @@
 @import "@fontsource/sofia-sans/400.css";
 @import "@fontsource/sofia-sans/700.css";
 
+/* Motion (not a design token): the slow drift of AuroraBackground's blobs. Class: animate-aurora.
+   Each blob sets its own path (--x1/--y1, --x2/--y2), duration and delay inline. */
+@theme {
+  /* Confident deceleration for press and select feedback. Class: ease-out-expo. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-aurora: aurora 30s ease-in-out infinite;
+  @keyframes aurora {
+    /* Opacity breathes around the blobs' resting 0.7, so they never get stronger than a tint. */
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.7;
+    }
+    33% {
+      transform: translate(var(--x1), var(--y1)) scale(1.2);
+      opacity: 0.85;
+    }
+    66% {
+      transform: translate(var(--x2), var(--y2)) scale(0.85);
+      opacity: 0.5;
+    }
+  }
+}
+
 /* Base: patient and physio both sit on the off-white screen background */
 @layer base {
   html {
@@ -31,4 +55,22 @@
   --color-text-secondary: var(--color-graphite-300);
   --color-icon-default: var(--color-graphite-50);
   --color-border-subtle: var(--color-graphite-700);
+}
+
+/* Patient phone frame: let screens shrink so their own scroll area scrolls
+   (flex children default to min-height:auto, which would push bottom bars out of view). */
+.phone main,
+.phone main > * {
+  min-height: 0;
+}
+/* ...but nothing inside a scrolling area may shrink: it scrolls instead. */
+.phone .overflow-y-auto > * {
+  flex-shrink: 0;
+}
+/* No scrollbar inside the phone (phones don't show one either); wheel, touch and keys still scroll. */
+.phone * {
+  scrollbar-width: none;
+}
+.phone *::-webkit-scrollbar {
+  display: none;
 }
