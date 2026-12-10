@@ -64,6 +64,8 @@ The tokens and rules above come from the patient app. The physio UI direction (n
 - Bulgarian copy: set `lang="bg"` on the element so Sofia Sans uses Bulgarian letterforms.
 
 ## Building a screen from Figma
+Patient components live on the Figma page **Patient Library** (every colour bound to the "Semantic Patient" variables, text styles, shadow/card and material/frosted effect styles), and the patient screens built from them on **Patient Screens**. Figma variable names now match the code names (Figma `surface/card` = class `bg-surface-card`). Component names match `src/components/` (Button, Exercise row = ExerciseRow, and so on).
+
 Use `/build-screen <figma link>`. In short:
 1. Read the frame with the Figma MCP (`get_design_context` and `get_screenshot` on the node).
 2. Treat the generated code as a reference only. Rebuild it with our tokens, our components and flex/grid layout. Never copy absolute positions or raw hex values.

@@ -34,7 +34,7 @@ export default function SessionFlowToday() {
             className="relative flex size-48 items-center justify-center rounded-full border border-border-subtle bg-surface-card"
           >
             <Icon icon={Bell} className="text-text-primary" />
-            <span className="absolute top-11 right-12 size-9 rounded-full bg-action-primary ring-2 ring-surface-card" />
+            <span className="absolute top-12 right-12 size-8 rounded-full bg-action-primary ring-2 ring-surface-card" />
           </button>
         </div>
 
@@ -46,10 +46,10 @@ export default function SessionFlowToday() {
             <button
               type="button"
               onClick={() => setTimeOfDay("morning")}
-              className={`flex h-44 items-center justify-center gap-8 rounded-md text-body ${
+              className={`flex h-48 items-center justify-center gap-8 rounded-md ${
                 timeOfDay === "morning"
-                  ? "bg-surface-card font-bold text-text-primary shadow-card"
-                  : "text-text-secondary"
+                  ? "bg-surface-card text-body-emphasized text-text-primary shadow-card"
+                  : "text-body text-text-secondary"
               }`}
             >
               <Icon icon={Sun} size={18} />
@@ -58,10 +58,10 @@ export default function SessionFlowToday() {
             <button
               type="button"
               onClick={() => setTimeOfDay("evening")}
-              className={`flex h-44 items-center justify-center gap-8 rounded-md text-body ${
+              className={`flex h-48 items-center justify-center gap-8 rounded-md ${
                 timeOfDay === "evening"
-                  ? "bg-surface-card font-bold text-text-primary shadow-card"
-                  : "text-text-secondary"
+                  ? "bg-surface-card text-body-emphasized text-text-primary shadow-card"
+                  : "text-body text-text-secondary"
               }`}
             >
               <Icon icon={Moon} size={18} />

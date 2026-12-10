@@ -31,7 +31,8 @@ const WAVES = [
 
 type Ring = { r: number; lag: number; fill?: string; stroke: string; strokeWidth: number; blur?: boolean };
 
-/** Outside in. `lag` shifts the wobble a little per ring so neighbours echo rather than copy. */
+/** Decorative rings: primitives on purpose (light washes with no semantic role), like AuroraBackground.
+ * The progress line and marker use semantic roles. Outside in. `lag` shifts the wobble a little per ring so neighbours echo rather than copy. */
 const RINGS: Ring[] = [
   { r: 132, lag: 0, fill: "var(--color-deep-green-100)", stroke: "var(--color-deep-green-200)", strokeWidth: 1.3, blur: true },
   { r: 123, lag: 0.25, stroke: "var(--color-deep-green-200)", strokeWidth: 0.8 },

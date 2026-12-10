@@ -31,7 +31,7 @@ export default function SessionList() {
             <SegmentBar done={0} total={4} />
             <span className="text-label text-text-primary">0 of 4 done</span>
           </div>
-          <div className="flex items-center gap-10 text-body text-text-secondary">
+          <div className="flex items-center gap-8 text-body text-text-secondary">
             <Icon icon={Shuffle} size={18} className="text-action-primary" />
             <span>Any order you like. Tap one to see how it's done.</span>
           </div>

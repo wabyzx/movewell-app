@@ -52,12 +52,12 @@ export default function SessionInProgress() {
             <span className="text-label text-text-primary">2 of 4 done</span>
           </div>
 
-          <p className="text-label tracking-wide text-text-secondary uppercase">To do · 2</p>
+          <p className="text-label text-text-secondary uppercase">To do · 2</p>
           <div className="-mt-8 divide-y divide-border-divider rounded-lg border border-border-subtle bg-surface-card">
             {TO_DO.map((ex) => row(ex))}
           </div>
 
-          <p className="text-label tracking-wide text-text-secondary uppercase">Done · 2</p>
+          <p className="text-label text-text-secondary uppercase">Done · 2</p>
           <div className="-mt-8 divide-y divide-border-divider rounded-lg border border-border-subtle bg-surface-card">
             {DONE.map((ex) => row(ex, true))}
           </div>

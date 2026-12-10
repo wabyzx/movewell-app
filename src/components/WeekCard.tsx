@@ -67,7 +67,7 @@ export function WeekCard({
         {days.map((d, i) => (
           <div key={i} className="flex flex-col items-center gap-4">
             <DayMark state={d.state} />
-            <span className={`text-body-small text-text-primary ${d.state === "today" ? "font-bold" : ""}`}>
+            <span className={`text-text-primary ${d.state === "today" ? "text-label" : "text-body-small"}`}>
               {d.label}
             </span>
           </div>

@@ -4,8 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
  * Milestone card from Figma "Milestone card" (node 1466:6702).
  *
  * The trail (done / current / upcoming exercise nodes and the flag) is the Figma illustration,
- * drawn inline at its captured geometry so it can move. Colours are palette primitives, as in the
- * other illustrations (AuroraBackground, ProgressRing): they draw a picture, not UI roles.
+ * drawn inline at its captured geometry so it can move. Colours use semantic roles where one fits
+ * (surface-emphasis, progress-done, text-secondary); the dotted line and halo are decorative tints.
  *
  * `frosted`: for screens with AuroraBackground, the same material as OptionCard (translucent card
  * fill, backdrop blur, no outline) so the glow tints through. Default is solid with border-subtle,
@@ -71,7 +71,8 @@ function Trail() {
 
   return (
     <svg viewBox="0 0 322 48" className="h-auto w-full overflow-visible" fill="none" aria-hidden="true">
-      {/* Upcoming path: dotted line from the done node to the flag. */}
+      {/* Upcoming path: dotted line from the done node to the flag.
+          Graphite 400 here and Deep green 200 on the halo are decorative tints with no semantic role. */}
       <path
         d="M14 38C24.3 36.3 55.7 28 76 28S116 38 136 38 176 28 196 28 236 38 254 38 290 32.5 304 30"
         stroke="var(--color-graphite-400)"
@@ -85,7 +86,7 @@ function Trail() {
         pathLength={1}
         strokeDasharray={1}
         strokeDashoffset={1 - walk}
-        stroke="var(--color-deep-green-800)"
+        stroke="var(--color-surface-emphasis)"
         strokeWidth={3.5}
         strokeLinecap="round"
       />
@@ -102,25 +103,25 @@ function Trail() {
           cy={y}
           r={5}
           fill="var(--color-surface-card)"
-          stroke="var(--color-graphite-700)"
+          stroke="var(--color-text-secondary)"
           strokeWidth={1.5}
         />
       ))}
-      <path d="M304 31V2" stroke="var(--color-deep-green-800)" strokeWidth={2} strokeLinecap="round" />
+      <path d="M304 31V2" stroke="var(--color-surface-emphasis)" strokeWidth={2} strokeLinecap="round" />
       <path
         d="M305 2L321 7.5L305 13V2Z"
-        fill="var(--color-dial-green-600)"
-        stroke="var(--color-dial-green-600)"
+        fill="var(--color-progress-done)"
+        stroke="var(--color-progress-done)"
         strokeWidth={1.5}
         strokeLinejoin="round"
       />
 
       {/* Done node with its check: pops in. */}
       <g transform={`translate(14 38) scale(${doneScale})`}>
-        <circle r={8} fill="var(--color-deep-green-800)" />
+        <circle r={8} fill="var(--color-surface-emphasis)" />
         <path
           d="M-3.8 0.2L-1.2 2.8L3.8 -2.4"
-          stroke="var(--color-white)"
+          stroke="var(--color-text-inverse)"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -132,8 +133,8 @@ function Trail() {
         <circle r={10 * halo} fill="var(--color-deep-green-200)" />
         <circle
           r={9 * ringScale}
-          fill="var(--color-white)"
-          stroke="var(--color-deep-green-800)"
+          fill="var(--color-surface-card)"
+          stroke="var(--color-surface-emphasis)"
           strokeWidth={ringScale ? 3.5 : 0}
         />
       </g>

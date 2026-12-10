@@ -33,7 +33,7 @@ export function ExerciseRow({
           style={{ objectPosition: imagePosition }}
         />
         {done && (
-          <span className="absolute -right-6 -bottom-6 flex size-24 items-center justify-center rounded-full border-2 border-text-inverse bg-progress-done">
+          <span className="absolute -right-4 -bottom-4 flex size-24 items-center justify-center rounded-full border-2 border-text-inverse bg-progress-done">
             <Icon icon={Check} size={16} className="text-text-inverse" />
           </span>
         )}
@@ -47,7 +47,7 @@ export function ExerciseRow({
         </span>
         {tag && (
           <span
-            className={`mt-4 inline-flex w-fit items-center gap-4 rounded-full px-8 py-2 text-body-small font-bold ${
+            className={`mt-4 inline-flex w-fit items-center gap-4 rounded-full px-8 py-2 text-label ${
               tag.tone === "green"
                 ? "bg-state-now-tint text-action-primary-pressed"
                 : "bg-fill-subtle text-text-secondary"

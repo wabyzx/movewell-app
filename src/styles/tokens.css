@@ -42,7 +42,7 @@
   --color-graphite-700: #565A5B;
   --color-graphite-800: #3E4243;
   --color-graphite-900: #2A2D2F;
-  --color-red-50: #FFE6DE;
+  --color-red-50: #F8E6E1;
   --color-red-100: #FFDCD4;
   --color-red-200: #FFC2B7;
   --color-red-300: #FFA89D;
@@ -52,7 +52,7 @@
   --color-red-700: #98302B;
   --color-red-800: #751B18;
   --color-red-900: #560607;
-  --color-yellow-50: #FFF2C4;
+  --color-yellow-50: #F6ECD9;
   --color-yellow-100: #FFE8BA;
   --color-yellow-200: #FFD06F;
   --color-yellow-300: #EBAA2D;
@@ -76,7 +76,7 @@
 
   /* Semantic roles. Figma name 'bg/screen' becomes --color-bg-screen, class bg-bg-screen */
   --color-bg-screen: var(--color-graphite-50);
-  --color-surface-card: #FCFDF9;
+  --color-surface-card: var(--color-white);
   --color-surface-emphasis: var(--color-deep-green-800);
   --color-border-subtle: var(--color-graphite-300);
   --color-border-divider: var(--color-graphite-200);
