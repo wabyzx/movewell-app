@@ -30,13 +30,34 @@ export default function DailyWelcome() {
           <div ref={ringRef} className="w-full max-w-[330px]">
             <ProgressRing percent={60} label="of this week" contours={topography} className="w-full" />
           </div>
-          <MilestoneCard
-            eyebrow="Your recovery towards your"
-            title="1st milestone"
-            percent={33}
-            working="Walk without crutches"
-            frosted
-          />
+          <div className="relative w-full">
+            {/* Glows of its own behind the card, like the aurora's: the thin contour lines alone give the frost
+                nothing to pick up, so it read as a plain white card. Two of different strength (stronger low
+                left, lighter top right), so the frost shows a soft gradient across the card, not a flat tint.
+                Clipped to its own box, which ends with the scroll area's bottom padding (-bottom-12 = pb-12), so it
+                never adds scroll. Each glow fades to nothing at its own box edge and stays inside the clip (only the
+                screen's left edge cuts one), so no straight edge shows; the bottom fade is a safety net. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-16 -top-48 -bottom-12 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]"
+            >
+              <div
+                className="absolute top-1/4 -left-1/6 h-3/4 w-3/4"
+                style={{ background: "radial-gradient(closest-side, var(--color-dial-green-300), transparent)" }}
+              />
+              <div
+                className="absolute top-0 right-0 h-3/4 w-2/3 opacity-80"
+                style={{ background: "radial-gradient(closest-side, var(--color-dial-green-200), transparent)" }}
+              />
+            </div>
+            <MilestoneCard
+              eyebrow="Your recovery towards your"
+              title="1st milestone"
+              percent={33}
+              working="Walk without crutches"
+              frosted
+            />
+          </div>
         </div>
       </div>
       <div className="relative px-16 pb-24 pt-8">

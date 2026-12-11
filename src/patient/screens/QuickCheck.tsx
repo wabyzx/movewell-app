@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { AuroraBackground } from "../../components/AuroraBackground";
 import { Icon } from "../../components/Icon";
 import { OptionCard } from "../../components/OptionCard";
+import { TopographyBackground } from "../../components/TopographyBackground";
 import { exerciseHref, findExercise, getSession, SESSIONS } from "../exercises";
 
 /**
@@ -37,6 +38,9 @@ export default function QuickCheck() {
     <main className="relative isolate flex flex-1 flex-col">
       {/* In the desktop phone frame, bleed up under the 44px status bar. */}
       <AuroraBackground className="min-[600px]:-top-44" />
+      {/* Trial, as on Daily welcome: the contour landscape over the aurora (no ring here, so no main hill).
+          ?bg=aurora shows the aurora alone, to compare. */}
+      {params.get("bg") !== "aurora" && <TopographyBackground className="text-deep-green-300 min-[600px]:-top-44" />}
 
       <div className="relative grid shrink-0 grid-cols-[48px_1fr_48px] items-center px-12 pt-4">
         <button
@@ -53,12 +57,9 @@ export default function QuickCheck() {
       {/* Same top spacing as the pain report (pt-4), so the question sits in the same place. */}
       <div className="relative flex flex-1 flex-col overflow-y-auto px-16 pt-4 pb-24">
         <div className="flex flex-col gap-32">
-          <div className="flex flex-col gap-8 text-center">
-            <h1 id="quick-check-question" className="text-headline text-balance text-text-primary">
-              Before you start, how does it feel today?
-            </h1>
-            <p className="text-body text-text-secondary">Compared with a normal day. One tap is enough.</p>
-          </div>
+          <h1 id="quick-check-question" className="text-center text-headline text-balance text-text-primary">
+            Before you start, how does it feel today?
+          </h1>
 
           <div role="group" aria-labelledby="quick-check-question" className="flex flex-col gap-12">
             <OptionCard icon={Smile} tone="success" title="Fine, ready to go" to={continueTo} />
