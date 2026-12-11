@@ -91,13 +91,16 @@ export default function Exercise() {
   if (!found) return <Navigate to={sessionHref("knee-mobility")} replace />;
   const { session, index, ex } = found;
 
-  function start() {
+  // From the demo's full screen the focus video opens in full screen too: the player swaps in place,
+  // the phone stays landscape. (Before the Quick check is answered it goes there first, as usual.)
+  function start({ inFullscreen = false } = {}) {
     if (!checked) {
       navigate(`/patient/session-flow/quick-check?exercise=${ex.slug}`);
       return;
     }
     update({ set: 1 });
     setPlaying(true);
+    setFullscreen(inFullscreen);
   }
   function close() {
     // Leave the set, back to the learn view of the same exercise.
@@ -231,6 +234,9 @@ export default function Exercise() {
                 imagePosition={ex.imagePosition}
                 title={ex.title}
                 caption={ex.keyPoints[0]}
+                actions={
+                  sessionDone ? undefined : <Button onClick={() => start({ inFullscreen: true })}>Start exercise</Button>
+                }
               />
             </div>
             <div className="flex flex-col gap-16 px-16">
@@ -253,7 +259,7 @@ export default function Exercise() {
       </div>
 
       {!sessionDone && (
-        <FloatingActions>{started ? doingActions : <Button onClick={start}>Start exercise</Button>}</FloatingActions>
+        <FloatingActions>{started ? doingActions : <Button onClick={() => start()}>Start exercise</Button>}</FloatingActions>
       )}
 
       {confirming && started && (

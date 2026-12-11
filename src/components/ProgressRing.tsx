@@ -43,6 +43,23 @@ const RINGS: Ring[] = [
 /** The ring the progress line follows. */
 const TRACK = 2;
 
+/** For TopographyBackground: the ring's wobble and its track, so the contour lines carry on its exact shape. */
+export const RING_WAVES = WAVES;
+/** The drawing's own size; the ring scales to its box (see `className`), the lines read the box to match. */
+export const RING_SIZE = SIZE;
+export const RING_TRACK = { r: RINGS[TRACK].r, lag: RINGS[TRACK].lag };
+
+/**
+ * Contour mode (`contours`), for a screen with TopographyBackground: only the plateau inside the track
+ * and the track line, in the contours' colour. The background draws every other ring, 16px apart, so the
+ * ring and the lines are one drawing instead of tight rings with a second set of lines on top.
+ */
+// The inside is the same kind of soft radial glow as the aurora blobs (dial-green-200 fading out), not a
+// flat mint disc, so the top of the hill picks up the screen's colour instead of sitting on it.
+const CONTOUR_RINGS: Ring[] = [
+  { ...RINGS[TRACK], fill: "url(#progress-ring-glow)", stroke: "var(--color-deep-green-300)", strokeWidth: 1 },
+];
+
 /** Closed smooth loop through POINTS points, starting at 12 o'clock and going clockwise. */
 function ringPath(r: number, t: number, lag: number) {
   const pts: [number, number][] = [];
@@ -73,8 +90,21 @@ function easeOutExpo(x: number) {
   return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
 }
 
-export function ProgressRing({ percent, label }: { percent: number; label: string }) {
+export function ProgressRing({
+  percent,
+  label,
+  contours = false,
+  className = "w-[280px]",
+}: {
+  percent: number;
+  label: string;
+  /** Draw only the plateau and the track: the rings around it come from TopographyBackground. */
+  contours?: boolean;
+  /** Width of the ring (it stays square and the drawing scales; the number keeps its size). Default 280px. */
+  className?: string;
+}) {
   const clamped = Math.max(0, Math.min(100, percent));
+  const rings = contours ? CONTOUR_RINGS : RINGS;
   const fillRefs = useRef<(SVGPathElement | null)[]>([]);
   const lineRefs = useRef<(SVGPathElement | null)[]>([]);
   const arcRef = useRef<SVGPathElement>(null);
@@ -91,7 +121,7 @@ export function ProgressRing({ percent, label }: { percent: number; label: strin
       const loaded = reduce ? 1 : easeOutExpo(Math.max(0, now - start - LOAD_DELAY_MS) / LOAD_MS);
       const value = clamped * loaded;
 
-      RINGS.forEach((ring, i) => {
+      rings.forEach((ring, i) => {
         const d = ringPath(ring.r, t, ring.lag);
         fillRefs.current[i]?.setAttribute("d", d);
         lineRefs.current[i]?.setAttribute("d", d);
@@ -111,10 +141,10 @@ export function ProgressRing({ percent, label }: { percent: number; label: strin
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [clamped]);
+  }, [clamped, rings]);
 
   return (
-    <div className="relative size-[280px] shrink-0">
+    <div className={`relative aspect-square shrink-0 ${className}`}>
       <svg
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="absolute inset-0 size-full overflow-visible"
@@ -125,8 +155,13 @@ export function ProgressRing({ percent, label }: { percent: number; label: strin
           <filter id="progress-ring-soft" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="12" />
           </filter>
+          {/* Contour mode's inside: like AuroraBackground's blobs, strongest in the middle, gone at the track. */}
+          <radialGradient id="progress-ring-glow">
+            <stop offset="0%" stopColor="var(--color-dial-green-200)" stopOpacity={0.7} />
+            <stop offset="100%" stopColor="var(--color-dial-green-200)" stopOpacity={0} />
+          </radialGradient>
         </defs>
-        {RINGS.map((ring, i) => (
+        {rings.map((ring, i) => (
           <g key={ring.r}>
             {ring.fill && (
               <path
@@ -165,13 +200,13 @@ export function ProgressRing({ percent, label }: { percent: number; label: strin
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="text-display-large text-text-primary tabular-nums">
+        <p className="text-display-hero text-text-primary tabular-nums">
           <span ref={numberRef} aria-hidden="true">
             0%
           </span>
           <span className="sr-only">{clamped}%</span>
         </p>
-        <p className="text-body text-text-secondary">{label}</p>
+        <p className="text-body-large text-text-secondary">{label}</p>
       </div>
     </div>
   );

@@ -240,12 +240,15 @@ export function DemoPlayer({
   imagePosition = "50% 50%",
   title,
   caption,
+  actions,
 }: {
   image: string;
   imagePosition?: string;
   title: string;
   /** Sample caption line shown when CC is on (no real captions yet). */
   caption: string;
+  /** The screen's primary action (Start exercise), shown top right in full screen. Leave out for look-only. */
+  actions?: ReactNode;
 }) {
   const [state, setState] = useState<"idle" | "playing" | "paused" | "ended">("idle");
   // Bumped on "Watch again" so the zoom and the clock restart from zero.
@@ -291,7 +294,10 @@ export function DemoPlayer({
       {playing && cc.on && !controls.visible && <CaptionLine text={caption} />}
       {playing && <CentrePlay playing onClick={() => setState("paused")} fade={controls.fade} />}
 
-      <span className="absolute top-12 left-12 rounded-full bg-graphite-900/70 px-8 py-2 text-label text-text-inverse">
+      {/* In full screen, inset like the bottom row, clear of the phone's rounded corner. */}
+      <span
+        className={`absolute ${fullscreen ? "top-16 left-24" : "top-12 left-12"} rounded-full bg-graphite-900/70 px-8 py-2 text-label text-text-inverse`}
+      >
         Demo
       </span>
 
@@ -345,6 +351,10 @@ export function DemoPlayer({
           }}
         />
       )}
+
+      {/* Full screen hides the screen's "Start exercise", so it comes along, top right like the focus video's
+          actions. Same fade as the controls; at the end it stays up next to "Watch again". Last, so it sits above. */}
+      {fullscreen && actions && <div className={`absolute top-16 right-16 w-1/4 ${controls.fade}`}>{actions}</div>}
     </>
   );
 
