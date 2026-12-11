@@ -22,7 +22,9 @@ import { exerciseHref, findExercise, sessionHref } from "../exercises";
  * Doing (?set=1..n): the screen turns dark (data-theme="dark", the whole phone follows). Same top bar
  * (scrolls away with the content instead of staying pinned),
  * with ✕ (stop the set, back to learn) instead of back. The full-width guide video loops; tap for
- * Play / Pause, CC and Full screen (full screen keeps the actions along the bottom). Under it the set
+ * the controls over a dimmed video (Play / Pause, time, CC, Full screen). Full screen is landscape,
+ * with the name, set and actions (It hurts, Set done) shown on a tap like the other controls.
+ * Under the video: set progress, the sets / reps / hold card (as in learn), Key points, Common mistakes. Under it the set
  * progress, Key points and Common mistakes. Bottom: "It hurts" (1/3) and "Set done" (2/3), which opens
  * the confirm reps sheet (P04b): count the reps, then "Set N done" with "Start set N+1". After the last
  * set it goes straight to the next exercise ("Next exercise"), or after the last one "Finish session".
@@ -132,8 +134,14 @@ export default function Exercise() {
   }
 
   const third = ex.hold === "None" ? { value: "Your pace", label: "rest" } : { value: ex.hold, label: "hold" };
+  // Sets, reps and hold: the same card in learn and focus mode.
+  const stats = [
+    { value: String(ex.sets), label: ex.sets === 1 ? "set" : "sets" },
+    { value: String(ex.reps), label: ex.unit },
+    third,
+  ];
 
-  // Doing-mode actions: along the bottom, and along the bottom of the full-screen video too.
+  // Doing-mode actions: along the bottom, and top right of the full-screen video (on a tap).
   const doingActions = (
     <div className="grid grid-cols-[1fr_2fr] gap-12">
       <Button variant="pain" onClick={itHurts}>
@@ -146,7 +154,10 @@ export default function Exercise() {
   // Same top bar in both modes, so the name stays put. Learn: pinned, back to the session.
   // Doing: ✕ stops the set (back to learn), and the bar scrolls away with the content.
   const topBar = (
-    <div className="grid shrink-0 grid-cols-[48px_1fr_48px] items-center border-b border-border-divider px-8 py-4">
+    // Divider only in learn mode: in focus the bar sits right on the video, a line there just cuts across it.
+    <div
+      className={`grid shrink-0 grid-cols-[48px_1fr_48px] items-center px-8 py-4 ${started ? "" : "border-b border-border-divider"}`}
+    >
       {started ? (
         <button
           type="button"
@@ -192,9 +203,11 @@ export default function Exercise() {
                 caption={ex.keyPoints[0]}
                 playing={playing}
                 onPlayingChange={setPlaying}
+                set={set}
+                sets={ex.sets}
                 fullscreen={fullscreen}
                 onFullscreenChange={setFullscreen}
-                footer={doingActions}
+                actions={doingActions}
               />
             </div>
             <div className="flex flex-col gap-16 px-16">
@@ -204,6 +217,7 @@ export default function Exercise() {
                 </span>
                 <SegmentBar done={set - 1} total={ex.sets} tone="dark" />
               </div>
+              <StatRow stats={stats} />
               <TipList title="Key points" items={ex.keyPoints} tone="do" />
               <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
             </div>
@@ -230,13 +244,7 @@ export default function Exercise() {
                   onDismiss={() => setTipDismissed(true)}
                 />
               )}
-              <StatRow
-                stats={[
-                  { value: String(ex.sets), label: ex.sets === 1 ? "set" : "sets" },
-                  { value: String(ex.reps), label: ex.unit },
-                  third,
-                ]}
-              />
+              <StatRow stats={stats} />
               <TipList title="Key points" items={ex.keyPoints} tone="do" />
               <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
             </div>

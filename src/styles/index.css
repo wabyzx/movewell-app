@@ -57,12 +57,34 @@
   --color-text-secondary: var(--color-graphite-300);
   --color-icon-default: var(--color-graphite-50);
   --color-border-subtle: var(--color-graphite-700);
+  /* Without this the light divider (graphite-200) shows as a white line on the dark screen. */
+  --color-border-divider: var(--color-graphite-700);
   /* Lighter marks so the Key points checks and Common mistakes X keep 3:1 on dark cards. */
   --color-feedback-success: var(--color-dial-green-400);
   --color-feedback-error: var(--color-red-400);
 }
 .phone {
-  transition: background-color 500ms;
+  transition:
+    background-color 500ms,
+    transform 500ms var(--ease-out-expo);
+}
+
+/* Video full screen (ExercisePlayer's Landscape, marked data-fullscreen): the phone goes landscape.
+   The status bar hides, as it does over a full screen video. On desktop the whole phone frame turns
+   90° clockwise, so the video (already turned -90° inside it) reads upright. On a real phone the frame
+   fills the screen and stays put: the person turns the phone themselves. */
+.phone:has([data-fullscreen]) .status-bar {
+  display: none;
+}
+@media (min-width: 600px) {
+  .phone:has([data-fullscreen]) {
+    transform: rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone {
+    transition: none;
+  }
 }
 
 /* Exercise video (no clips yet, the photo stands in): slow zoom while the demo plays,
