@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { AuroraBackground } from "../../components/AuroraBackground";
 import { Button } from "../../components/Button";
+import { FloatingActions } from "../../components/FloatingActions";
 import { MilestoneCard } from "../../components/MilestoneCard";
 import { ProgressRing } from "../../components/ProgressRing";
 import { TopographyBackground } from "../../components/TopographyBackground";
@@ -24,7 +25,7 @@ export default function DailyWelcome() {
       {/* Greeting at the top, the button alone at the bottom, and between them one group: the week ring
           (the hero, 330px, narrower on a small phone) with the milestone card right under it. Centred in
           the space between; my-auto drops to 0 when it has to scroll. */}
-      <div className="relative flex flex-1 flex-col items-center gap-24 overflow-y-auto px-16 pt-24 pb-12">
+      <div className="relative flex flex-1 flex-col items-center gap-24 overflow-y-auto px-16 pt-24 pb-(--floating-actions-height)">
         <h1 className="w-full text-headline text-text-primary">Good morning, Iva!</h1>
         <div className="my-auto flex w-full flex-col items-center gap-8">
           <div ref={ringRef} className="w-full max-w-[330px]">
@@ -34,12 +35,12 @@ export default function DailyWelcome() {
             {/* Glows of its own behind the card, like the aurora's: the thin contour lines alone give the frost
                 nothing to pick up, so it read as a plain white card. Two of different strength (stronger low
                 left, lighter top right), so the frost shows a soft gradient across the card, not a flat tint.
-                Clipped to its own box, which ends with the scroll area's bottom padding (-bottom-12 = pb-12), so it
-                never adds scroll. Each glow fades to nothing at its own box edge and stays inside the clip (only the
+                Clipped to its own box, which ends 48px under the card, well inside the room the scroll area keeps
+                for the floating button, so it never adds scroll. Each glow fades to nothing at its own box edge and stays inside the clip (only the
                 screen's left edge cuts one), so no straight edge shows; the bottom fade is a safety net. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-16 -top-48 -bottom-12 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]"
+              className="pointer-events-none absolute -inset-x-16 -inset-y-48 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]"
             >
               <div
                 className="absolute top-1/4 -left-1/6 h-3/4 w-3/4"
@@ -60,9 +61,11 @@ export default function DailyWelcome() {
           </div>
         </div>
       </div>
-      <div className="relative px-16 pb-24 pt-8">
+      {/* Floats over the content with the gradual blur, like every other screen's bottom actions: on a
+          shorter phone the card scrolls behind it and softens away instead of being cut off by a line. */}
+      <FloatingActions>
         <Button onClick={() => navigate("/patient/session-flow")}>Check today's plan</Button>
-      </div>
+      </FloatingActions>
     </main>
   );
 }
