@@ -73,11 +73,14 @@
   --color-blue-800: #1C465D;
   --color-blue-900: #0A2F42;
   --color-white: #FFFFFF;
+  --color-black: #000000;
 
   /* Semantic roles. Figma name 'bg/screen' becomes --color-bg-screen, class bg-bg-screen */
   --color-bg-screen: var(--color-graphite-50);
   --color-surface-card: var(--color-white);
+  --color-overlay-scrim: var(--color-black);
   --color-surface-emphasis: var(--color-deep-green-800);
+  --color-surface-emphasis-secondary: var(--color-dial-green-600);
   --color-border-subtle: var(--color-graphite-300);
   --color-border-divider: var(--color-graphite-200);
   --color-border-strong: var(--color-graphite-500);

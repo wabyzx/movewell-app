@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { AuroraBackground } from "../../components/AuroraBackground";
 import { Icon } from "../../components/Icon";
 import { OptionCard } from "../../components/OptionCard";
-import { EXERCISES, exerciseHref } from "../exercises";
+import { exerciseHref, findExercise, getSession, SESSIONS } from "../exercises";
 
 /**
  * Patient app, P02 Quick check (v2): how it feels today, asked before the first exercise.
@@ -13,17 +13,19 @@ import { EXERCISES, exerciseHref } from "../exercises";
  *
  * Opens from "Start session" (session list) and from "Start exercise" (?exercise=<slug>).
  * Fine or sore continues to that exercise with ?checked=1 so it doesn't ask again: from "Start
- * exercise" straight into set 1 with the video playing, from "Start session" to the first exercise. Prototype: it opens on
+ * exercise" or "Start session", straight into set 1 (focus mode, the session's first exercise for
+ * "Start session") with the video playing. Prototype: it opens on
  * every fresh start; in the real app it's once per session (morning and evening).
  */
 export default function QuickCheck() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const fromExercise = EXERCISES.find((ex) => ex.slug === params.get("exercise"));
-  const continueTo = fromExercise
-    ? `${exerciseHref(fromExercise.slug)}?checked=1&set=1&play=1`
-    : `${exerciseHref(EXERCISES[0].slug)}?checked=1`;
+  // From "Start exercise" (?exercise=slug) or "Start session" (?session=id, its first exercise).
+  const fromExercise = findExercise(params.get("exercise"))?.ex;
+  const session = getSession(params.get("session")) ?? SESSIONS["knee-mobility"];
+  // Both go straight into focus mode: set 1 of that exercise (or the session's first), video playing.
+  const continueTo = `${exerciseHref((fromExercise ?? session.exercises[0]).slug)}?checked=1&set=1&play=1`;
 
   function close() {
     // Back to where the patient came from (the session list or the exercise); opened directly, go home.

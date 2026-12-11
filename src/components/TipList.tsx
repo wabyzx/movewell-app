@@ -14,7 +14,7 @@ export function TipList({ title, items, tone }: { title: string; items: string[]
           <li key={i} className="flex gap-12">
             <Icon
               icon={tone === "do" ? Check : X}
-              className={`shrink-0 ${tone === "do" ? "text-action-primary" : "text-feedback-error"}`}
+              className={`shrink-0 ${tone === "do" ? "text-feedback-success" : "text-feedback-error"}`}
             />
             <span className="text-body text-text-primary">{item}</span>
           </li>

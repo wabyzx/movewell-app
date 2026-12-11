@@ -1,10 +1,11 @@
 import { Bell, Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import heelSlides from "../../assets/heel-slides.jpg";
+import { useSearchParams } from "react-router";
 import { BottomTabBar } from "../../components/BottomTabBar";
 import { Icon } from "../../components/Icon";
 import { SessionCard } from "../../components/SessionCard";
 import { WeekCard } from "../../components/WeekCard";
+import { SESSIONS, sessionHref, type SessionId } from "../exercises";
 
 const DAYS = [
   { label: "Mon", state: "done" },
@@ -16,9 +17,40 @@ const DAYS = [
   { label: "Rest", state: "rest" },
 ] as const;
 
-/** Patient app, session flow screen 1: one big card per session. */
+type Session = { id: SessionId; title: string; done: number; total: number; minutes: number };
+
+/**
+ * Today's morning sessions (titles, counts and minutes from SESSIONS). Sessions can be done in
+ * any order. Prototype states:
+ *   (none)                     nothing started, all open
+ *   ?started=knee-mobility     Knee mobility in progress, 2 of 4 (matches the in-progress screen)
+ *   ?done=knee-mobility        Knee mobility finished
+ */
+function morningSessions(params: URLSearchParams): Session[] {
+  return Object.values(SESSIONS).map((s) => {
+    const total = s.exercises.length;
+    const done = params.get("done") === s.id ? total : params.get("started") === s.id ? 2 : 0;
+    return { id: s.id, title: s.title, done, total, minutes: s.minutes };
+  });
+}
+
+const isDone = (s: Session) => s.done >= s.total;
+const isStarted = (s: Session) => s.done > 0 && !isDone(s);
+
+/**
+ * Patient app, session flow screen 1. Sessions can be done in any order. Open sessions are
+ * full-size cards in plan order and the first one is dark (the one bold card). A started one
+ * moves to the top, so it gets the dark card, to pick up where you left off. Finished ones
+ * shrink to the done card at the end.
+ */
 export default function SessionFlowToday() {
   const [timeOfDay, setTimeOfDay] = useState<"morning" | "evening">("morning");
+  const [params] = useSearchParams();
+  const sessions = morningSessions(params);
+  // A started session goes first (if two are half done, the first in plan order); only open[0] is dark.
+  const resume = sessions.find(isStarted);
+  const open = sessions.filter((s) => !isDone(s)).sort((a, b) => Number(b === resume) - Number(a === resume));
+  const finished = sessions.filter(isDone);
 
   return (
     <main className="relative flex flex-1 flex-col">
@@ -70,26 +102,33 @@ export default function SessionFlowToday() {
           </div>
         </div>
 
-        <SessionCard
-          variant="hero"
-          href="/patient/session-flow/list"
-          image={heelSlides}
-          title="Knee mobility"
-          done={0}
-          total={4}
-          minutes={12}
-        />
-
-        <div className="flex flex-col gap-8">
-          <p className="text-label text-text-secondary uppercase">Also this morning</p>
+        {/* Sessions still to do: all the same full size. The first is dark (see the comment on the component). */}
+        {open.map((s) => (
           <SessionCard
-            variant="compact"
-            href="/patient/session-flow/list"
-            image={heelSlides}
-            title="Leg strength"
-            meta="3 exercises · 13 min"
+            key={s.id}
+            variant="hero"
+            tone={s === open[0] ? "dark" : "secondary"}
+            // In progress opens the in-progress screen, which only exists for Knee mobility so far.
+            href={s === resume && s.id === "knee-mobility" ? "/patient/session-flow/in-progress" : sessionHref(s.id)}
+            image={SESSIONS[s.id].exercises[0].image}
+            title={s.title}
+            done={s.done}
+            total={s.total}
+            minutes={s.minutes}
           />
-        </div>
+        ))}
+
+        {/* Finished sessions shrink to the smaller done card and move to the end. */}
+        {finished.map((s) => (
+          <SessionCard
+            key={s.id}
+            variant="done"
+            href={`${sessionHref(s.id)}?done=1`}
+            image={SESSIONS[s.id].exercises[0].image}
+            title={s.title}
+            total={s.total}
+          />
+        ))}
       </div>
       <BottomTabBar active="today" todayHref="/patient/session-flow" />
     </main>
