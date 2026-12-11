@@ -10,7 +10,8 @@ import { RING_SIZE, RING_TRACK, RING_WAVES } from "./ProgressRing";
  * right outside the track, in the ring's exact wobble shape, so the track reads as just one of them),
  * flattening out with distance; across the rest of the screen big slow noise makes its own hills and
  * hollows with closed loops, every 4th line a little stronger. Lines cover the whole screen, lighter
- * far from the ring.
+ * far from the ring. Without `anchorRef` (a screen with no ring, e.g. Quick check) it is the landscape
+ * alone, at one even strength, spreading out from the middle on load.
  *
  * Decorative only: absolutely inside a `relative` parent, ignores taps (no touch interactions on
  * purpose), hidden from screen readers. Put the screen's content after it (also `relative`).
@@ -71,6 +72,7 @@ uniform float dpr;
 uniform vec2 center;
 uniform float t;
 uniform float ringScale;
+uniform float ring;
 uniform float far;
 uniform float reach;
 uniform float z;
@@ -127,8 +129,9 @@ void main() {
   float beyond = max(rho - trackR, 0.0);
   // The ring's hill: a line every SPACING px right outside the track, flattening out further away
   // (lines spread apart, like the reference's flat ground) so the landscape's own hills take over.
-  float hill = HILL_LEVELS * (1.0 - exp(-beyond / (HILL_LEVELS * SPACING)));
-  float warp = smoothstep(0.0, WARP_DISTANCE, beyond);
+  // Without a ring (ring = 0) there is no main hill: only the landscape, at full bend everywhere.
+  float hill = ring * HILL_LEVELS * (1.0 - exp(-beyond / (HILL_LEVELS * SPACING)));
+  float warp = mix(1.0, smoothstep(0.0, WARP_DISTANCE, beyond), ring);
   // Big, slow noise: a few hills and hollows across the screen, each with its own closed loops.
   float n = noise(vec3(point / 230.0, z)) + noise(vec3(point / 110.0 + 7.3, z * 1.5)) * 0.35;
   float level = hill + n * warp * NOISE_LEVELS;
@@ -141,9 +144,10 @@ void main() {
   float alpha = clamp(width * 0.5 + 0.5 - pixels, 0.0, 1.0) * (major ? 0.9 : 0.6);
 
   // The track is drawn by the ring itself; nothing here until half a gap outside it.
-  alpha *= smoothstep(trackR + SPACING * 0.5 - 2.0, trackR + SPACING * 0.5 + 2.0, rho);
-  alpha *= 1.0 - (1.0 - FAR_STRENGTH) * smoothstep(trackR, far, dist); // lighter far away, never gone
-  alpha *= 1.0 - smoothstep(reach - 60.0, reach, dist);               // load: spreads out from the ring
+  alpha *= mix(1.0, smoothstep(trackR + SPACING * 0.5 - 2.0, trackR + SPACING * 0.5 + 2.0, rho), ring);
+  // With a ring: lighter far from it, never gone. Without: one even strength, the far one, all over.
+  alpha *= mix(FAR_STRENGTH, 1.0 - (1.0 - FAR_STRENGTH) * smoothstep(trackR, far, dist), ring);
+  alpha *= 1.0 - smoothstep(reach - 60.0, reach, dist); // load: spreads out from the ring (or the middle)
   gl_FragColor = vec4(color * alpha, alpha);
 }
 `;
@@ -166,7 +170,7 @@ type Frame = {
   dpr: number;
   center: [number, number];
   t: number;
-  /** Ring box width / RING_SIZE: the ring scales, the lines follow. */
+  /** Ring box width / RING_SIZE: the ring scales, the lines follow. 0 = no ring, landscape only. */
   ringScale: number;
   /** Distance to the farthest corner. */
   far: number;
@@ -209,6 +213,7 @@ function createRenderer(gl: WebGLRenderingContext) {
     center: u("center"),
     t: u("t"),
     ringScale: u("ringScale"),
+    ring: u("ring"),
     far: u("far"),
     reach: u("reach"),
     z: u("z"),
@@ -225,6 +230,7 @@ function createRenderer(gl: WebGLRenderingContext) {
     gl.uniform2f(uniforms.center, f.center[0], f.center[1]);
     gl.uniform1f(uniforms.t, f.t);
     gl.uniform1f(uniforms.ringScale, f.ringScale);
+    gl.uniform1f(uniforms.ring, f.ringScale > 0 ? 1 : 0);
     gl.uniform1f(uniforms.far, f.far);
     gl.uniform1f(uniforms.reach, f.reach);
     gl.uniform1f(uniforms.z, f.z);
@@ -251,8 +257,11 @@ export function TopographyBackground({
   anchorRef,
   className = "",
 }: {
-  /** The progress ring's box: its centre is the top of the hill, its width sets the ring's scale. */
-  anchorRef: RefObject<HTMLElement | null>;
+  /**
+   * The progress ring's box: its centre is the top of the hill, its width sets the ring's scale.
+   * Leave out on a screen without the ring (Quick check): landscape only, spreading from the middle.
+   */
+  anchorRef?: RefObject<HTMLElement | null>;
   /** Position tweaks and the line colour, e.g. `text-deep-green-300` (match the ring's track line). */
   className?: string;
 }) {
@@ -286,10 +295,14 @@ export function TopographyBackground({
     const born = performance.now();
     let last = "";
     const draw = (now: number) => {
-      const anchor = anchorRef.current;
-      if (!anchor || width === 0 || height === 0) return;
+      if (width === 0 || height === 0) return;
+      const anchor = anchorRef?.current;
+      if (anchorRef && !anchor) return; // ring not laid out yet
       const box = container.getBoundingClientRect();
-      const a = anchor.getBoundingClientRect();
+      // No ring: a "box" of zero width in the middle of the screen (ringScale 0 = landscape only).
+      const a = anchor
+        ? anchor.getBoundingClientRect()
+        : { left: box.left + width / 2, top: box.top + height / 2, width: 0, height: 0 };
       const cx = a.left + a.width / 2 - box.left;
       const cy = a.top + a.height / 2 - box.top;
       const far = Math.max(

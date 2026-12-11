@@ -27,7 +27,8 @@ import { exerciseHref, findExercise, sessionHref } from "../exercises";
  * Under the video: set progress, the sets / reps / hold card (as in learn), Key points, Common mistakes. Under it the set
  * progress, Key points and Common mistakes. Bottom: "It hurts" (1/3) and "Set done" (2/3), which opens
  * the confirm reps sheet (P04b): count the reps, then "Set N done" with "Start set N+1". After the last
- * set it goes straight to the next exercise ("Next exercise"), or after the last one "Finish session".
+ * set it goes straight to the next exercise ("Next exercise"), in focus mode, set 1 playing, or after the
+ * last one "Finish session".
  *
  * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
  * Quick check (P02) comes before the first set. ?checked=1 means it has been answered (Quick check adds
@@ -35,8 +36,14 @@ import { exerciseHref, findExercise, sessionHref } from "../exercises";
  * Prototype: that is every fresh start. In the real app the check is once per session (morning and
  * evening), so a second exercise in the same session would start directly.
  */
+// Every exercise gets a fresh screen: moving on to the next one (after its last set) starts it clean,
+// at the top, playing (?play=1), with nothing carried over from the previous exercise.
 export default function Exercise() {
   const { slug } = useParams();
+  return <ExerciseScreen key={slug} slug={slug} />;
+}
+
+function ExerciseScreen({ slug }: { slug?: string }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   // ?play=1: arriving from Quick check after "Start exercise", so the guide starts playing.
@@ -118,8 +125,8 @@ export default function Exercise() {
     setFullscreen(false);
     update({ confirm: true });
   }
-  // After the last set the session carries on: the next exercise's learn view (Quick check already
-  // answered), or, after the session's last exercise, Today with this session done.
+  // After the last set the session carries on: the next exercise in focus mode, set 1 playing (Quick check
+  // already answered; ✕ still opens its learn view), or, after the session's last exercise, Today with it done.
   const nextEx = session.exercises[index + 1];
   const finishLabel = nextEx ? "Next exercise" : "Finish session";
 
@@ -131,9 +138,11 @@ export default function Exercise() {
       return;
     }
     setPlaying(false);
-    navigate(nextEx ? `${exerciseHref(nextEx.slug)}?checked=1` : `/patient/session-flow?done=${session.id}`, {
-      replace: true,
-    });
+    // The next exercise opens in focus mode, set 1, video playing (no learn screen in between).
+    navigate(
+      nextEx ? `${exerciseHref(nextEx.slug)}?checked=1&set=1&play=1` : `/patient/session-flow?done=${session.id}`,
+      { replace: true },
+    );
   }
 
   const third = ex.hold === "None" ? { value: "Your pace", label: "rest" } : { value: ex.hold, label: "hold" };
