@@ -130,14 +130,15 @@ export default function Messages() {
         </div>
       </header>
 
-      {/* Always here, always quiet: the way out of the chat when it can't wait. */}
-      <a
-        href="tel:112"
+      {/* Always here, always quiet: the way out of the chat when it can't wait. Prototype: a plain button
+          with a pressed state, it never dials (the real app would use a tel: link). */}
+      <button
+        type="button"
         className="flex h-48 shrink-0 items-center justify-center gap-8 border-y border-border-divider bg-surface-card text-body text-text-primary active:bg-fill-subtle"
       >
         <Icon icon={Phone} size={18} className="text-feedback-error" />
         Emergency? <span className="text-body-emphasized">Call 112</span>
-      </a>
+      </button>
 
       <div
         ref={scrollRef}
