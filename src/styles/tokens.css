@@ -120,6 +120,9 @@
   --shadow-card: 0 1px 2px rgb(31 74 54 / 0.04), 0 8px 24px rgb(31 74 54 / 0.06);
 
   /* Text styles: class text-<name> sets size, line height and weight together */
+  --text-display-hero: 5rem;
+  --text-display-hero--line-height: 5.5rem;
+  --text-display-hero--font-weight: 700;
   --text-display-large: 4rem;
   --text-display-large--line-height: 4.5rem;
   --text-display-large--font-weight: 700;
@@ -138,6 +141,9 @@
   --text-subtitle: 1.0625rem;
   --text-subtitle--line-height: 1.5rem;
   --text-subtitle--font-weight: 700;
+  --text-body-large: 1.25rem;
+  --text-body-large--line-height: 1.75rem;
+  --text-body-large--font-weight: 400;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-body--font-weight: 400;
