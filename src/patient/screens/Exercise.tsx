@@ -1,23 +1,33 @@
-import { ChevronLeft } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Button } from "../../components/Button";
 import { ConfirmRepsSheet } from "../../components/ConfirmRepsSheet";
-import { ExercisePlayer } from "../../components/ExercisePlayer";
+import { DemoPlayer, GuidePlayer } from "../../components/ExercisePlayer";
 import { FloatingActions } from "../../components/FloatingActions";
 import { Icon } from "../../components/Icon";
 import { MessageCard } from "../../components/MessageCard";
 import { SegmentBar } from "../../components/SegmentBar";
 import { StatRow } from "../../components/StatRow";
 import { TipList } from "../../components/TipList";
-import { EXERCISES } from "../exercises";
+import { exerciseHref, findExercise, sessionHref } from "../exercises";
 
 /**
- * Patient app, exercise screen: P03 "Exercise learn" and P04 "Doing exercise" in one full screen.
- * The screen stays the same throughout: playing the video only shows its own controls,
- * and "Start exercise" only turns into the set progress + "It hurts" / "Set done" (which opens the reps sheet, P04b).
- * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
+ * Patient app, exercise screen: P03 "Exercise learn" and P04 "Doing exercise", two modes of one screen.
  *
+ * Learn (no set yet): light screen, top bar with back and the exercise name (not "Exercise 1 of 4":
+ * exercises can be done in any order). The demo is framed and scrolls with the content like any
+ * card (never sticky, no shrink). It plays once and ends on "Watch again". Bottom: "Start exercise".
+ *
+ * Doing (?set=1..n): the screen turns dark (data-theme="dark", the whole phone follows). Same top bar
+ * (scrolls away with the content instead of staying pinned),
+ * with ✕ (stop the set, back to learn) instead of back. The full-width guide video loops; tap for
+ * Play / Pause, CC and Full screen (full screen keeps the actions along the bottom). Under it the set
+ * progress, Key points and Common mistakes. Bottom: "It hurts" (1/3) and "Set done" (2/3), which opens
+ * the confirm reps sheet (P04b): count the reps, then "Set N done" with "Start set N+1". After the last
+ * set it goes straight to the next exercise ("Next exercise"), or after the last one "Finish session".
+ *
+ * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
  * Quick check (P02) comes before the first set. ?checked=1 means it has been answered (Quick check adds
  * it), so "Start exercise" starts straight away; without it, "Start exercise" opens Quick check first.
  * Prototype: that is every fresh start. In the real app the check is once per session (morning and
@@ -27,17 +37,19 @@ export default function Exercise() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  // ?play=1: arriving from Quick check after "Start exercise", so start playing as that button does.
+  // ?play=1: arriving from Quick check after "Start exercise", so the guide starts playing.
   const [playing, setPlaying] = useState(() => params.get("play") === "1");
-  const [fullscreen, setFullscreen] = useState(false);
   const [tipDismissed, setTipDismissed] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const index = EXERCISES.findIndex((ex) => ex.slug === slug);
-  const ex = EXERCISES[index];
+  const found = findExercise(slug);
 
-  const set = Number(params.get("set")) || 0; // 0 = not started
+  const set = Number(params.get("set")) || 0; // 0 = not started (learn mode)
   const confirming = params.get("confirm") === "1";
-  const started = set > 0;
+  // ?done=1: opened from a finished session, so look only: no "Start exercise", no sets.
+  const sessionDone = params.get("done") === "1";
+  const started = set > 0 && !sessionDone;
   const checked = params.get("checked") === "1";
 
   const update = useCallback(
@@ -69,7 +81,13 @@ export default function Exercise() {
     );
   }, [params, setParams]);
 
-  if (!ex) return <Navigate to="/patient/session-flow/list" replace />;
+  // Switching between learn and doing starts the new mode at the top.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [started]);
+
+  if (!found) return <Navigate to={sessionHref("knee-mobility")} replace />;
+  const { session, index, ex } = found;
 
   function start() {
     if (!checked) {
@@ -79,8 +97,15 @@ export default function Exercise() {
     update({ set: 1 });
     setPlaying(true);
   }
+  function close() {
+    // Leave the set, back to the learn view of the same exercise.
+    setPlaying(false);
+    setFullscreen(false);
+    update({ set: 0, confirm: false });
+  }
   function itHurts() {
     setPlaying(false);
+    setFullscreen(false);
     navigate("/patient/pain-report");
   }
   function setDone() {
@@ -88,87 +113,153 @@ export default function Exercise() {
     setFullscreen(false);
     update({ confirm: true });
   }
-  function confirmSet() {
-    if (set < ex.sets) update({ set: set + 1, confirm: false });
-    else navigate("/patient/session-flow/in-progress", { replace: true });
-  }
+  // After the last set the session carries on: the next exercise's learn view (Quick check already
+  // answered), or, after the session's last exercise, Today with this session done.
+  const nextEx = session.exercises[index + 1];
+  const finishLabel = nextEx ? "Next exercise" : "Finish session";
 
-  // The bottom actions; also shown along the bottom of the full-screen video.
-  function actions(dark = false) {
-    if (!started) return <Button onClick={start}>Start exercise</Button>;
-    return (
-      <div className="flex flex-col gap-12">
-        <div className="flex items-center gap-12">
-          <span className={`text-label ${dark ? "text-text-inverse" : "text-text-primary"}`}>
-            Set {set} of {ex.sets}
-          </span>
-          <SegmentBar done={set - 1} total={ex.sets} tone={dark ? "dark" : "light"} />
-        </div>
-        <div className="grid grid-cols-[1fr_2fr] gap-12">
-          <Button variant="pain" onClick={itHurts}>
-            It hurts
-          </Button>
-          <Button onClick={setDone}>Set done</Button>
-        </div>
-      </div>
-    );
+  // From the sheet's "Set N done" step: "Start set N+1", or move on after the last set.
+  function nextSet() {
+    if (set < ex.sets) {
+      update({ set: set + 1, confirm: false });
+      setPlaying(true);
+      return;
+    }
+    setPlaying(false);
+    navigate(nextEx ? `${exerciseHref(nextEx.slug)}?checked=1` : `/patient/session-flow?done=${session.id}`, {
+      replace: true,
+    });
   }
 
   const third = ex.hold === "None" ? { value: "Your pace", label: "rest" } : { value: ex.hold, label: "hold" };
 
-  return (
-    <main className="relative flex flex-1 flex-col">
-      <div className="grid shrink-0 grid-cols-[48px_1fr_48px] items-center border-b border-border-divider px-8 py-4">
+  // Doing-mode actions: along the bottom, and along the bottom of the full-screen video too.
+  const doingActions = (
+    <div className="grid grid-cols-[1fr_2fr] gap-12">
+      <Button variant="pain" onClick={itHurts}>
+        It hurts
+      </Button>
+      <Button onClick={setDone}>Set done</Button>
+    </div>
+  );
+
+  // Same top bar in both modes, so the name stays put. Learn: pinned, back to the session.
+  // Doing: ✕ stops the set (back to learn), and the bar scrolls away with the content.
+  const topBar = (
+    <div className="grid shrink-0 grid-cols-[48px_1fr_48px] items-center border-b border-border-divider px-8 py-4">
+      {started ? (
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Stop this set"
+          className="flex size-48 items-center justify-center rounded-full text-text-primary active:bg-fill-subtle"
+        >
+          <Icon icon={X} />
+        </button>
+      ) : (
         <Link
-          to="/patient/session-flow/list"
+          to={sessionDone ? `${sessionHref(session.id)}?done=1` : sessionHref(session.id)}
           aria-label="Back to the session"
           className="flex size-48 items-center justify-center rounded-full text-text-primary active:bg-fill-subtle"
         >
           <Icon icon={ChevronLeft} />
         </Link>
-        <h1 className="text-center text-title text-text-primary">
-          Exercise {index + 1} of {EXERCISES.length}
-        </h1>
-      </div>
+      )}
+      <h1 className="text-center text-title text-text-primary">{ex.title}</h1>
+    </div>
+  );
 
-      <ExercisePlayer
-        image={ex.image}
-        imagePosition={ex.imagePosition}
-        title={ex.title}
-        playing={playing}
-        fullscreen={fullscreen}
-        onPlayingChange={setPlaying}
-        onFullscreenChange={setFullscreen}
-        footer={actions(true)}
-      />
+  return (
+    <main
+      data-theme={started ? "dark" : undefined}
+      className="relative flex flex-1 flex-col bg-bg-screen transition-colors duration-500"
+    >
+      {!started && topBar}
 
-      <div className="flex flex-1 flex-col gap-16 overflow-y-auto px-16 pt-16 pb-(--floating-actions-height)">
-        {ex.lighter && !tipDismissed && (
-          <MessageCard
-            tone="info"
-            title={ex.lighter.title}
-            body={ex.lighter.body}
-            action="See why"
-            detail={ex.lighter.why}
-            onDismiss={() => setTipDismissed(true)}
-          />
+      <div
+        ref={scrollRef}
+        className={`flex flex-1 flex-col gap-16 overflow-y-auto ${sessionDone ? "pb-24" : "pb-(--floating-actions-height)"}`}
+      >
+        {started ? (
+          <>
+            {/* Focus: the top bar scrolls away with the content (not pinned), so reading the tips gets the room. */}
+            <div>
+              {topBar}
+              <GuidePlayer
+                image={ex.image}
+                imagePosition={ex.imagePosition}
+                title={ex.title}
+                caption={ex.keyPoints[0]}
+                playing={playing}
+                onPlayingChange={setPlaying}
+                fullscreen={fullscreen}
+                onFullscreenChange={setFullscreen}
+                footer={doingActions}
+              />
+            </div>
+            <div className="flex flex-col gap-16 px-16">
+              <div className="flex items-center gap-12">
+                <span className="text-label text-text-primary">
+                  Set {set} of {ex.sets}
+                </span>
+                <SegmentBar done={set - 1} total={ex.sets} tone="dark" />
+              </div>
+              <TipList title="Key points" items={ex.keyPoints} tone="do" />
+              <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="px-16 pt-16">
+              <DemoPlayer
+                key={ex.slug}
+                image={ex.image}
+                imagePosition={ex.imagePosition}
+                title={ex.title}
+                caption={ex.keyPoints[0]}
+              />
+            </div>
+            <div className="flex flex-col gap-16 px-16">
+              {ex.lighter && !tipDismissed && (
+                <MessageCard
+                  tone="info"
+                  title={ex.lighter.title}
+                  body={ex.lighter.body}
+                  action="See why"
+                  detail={ex.lighter.why}
+                  onDismiss={() => setTipDismissed(true)}
+                />
+              )}
+              <StatRow
+                stats={[
+                  { value: String(ex.sets), label: ex.sets === 1 ? "set" : "sets" },
+                  { value: String(ex.reps), label: ex.unit },
+                  third,
+                ]}
+              />
+              <TipList title="Key points" items={ex.keyPoints} tone="do" />
+              <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
+            </div>
+          </>
         )}
-        <h2 className="text-headline text-text-primary">{ex.title}</h2>
-        <StatRow
-          stats={[
-            { value: String(ex.sets), label: ex.sets === 1 ? "set" : "sets" },
-            { value: String(ex.reps), label: ex.unit },
-            third,
-          ]}
-        />
-        <TipList title="Key points" items={ex.keyPoints} tone="do" />
-        <TipList title="Common mistakes" items={ex.mistakes} tone="avoid" />
       </div>
 
-      <FloatingActions>{actions()}</FloatingActions>
+      {!sessionDone && (
+        <FloatingActions>{started ? doingActions : <Button onClick={start}>Start exercise</Button>}</FloatingActions>
+      )}
 
       {confirming && started && (
-        <ConfirmRepsSheet key={set} target={ex.reps} unit={ex.unit} onConfirm={confirmSet} onClose={closeSheet} />
+        <ConfirmRepsSheet
+          key={set}
+          target={ex.reps}
+          unit={ex.unit}
+          set={set}
+          sets={ex.sets}
+          title={ex.title}
+          finishLabel={finishLabel}
+          onContinue={nextSet}
+          onClose={closeSheet}
+        />
       )}
     </main>
   );

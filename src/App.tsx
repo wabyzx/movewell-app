@@ -43,7 +43,8 @@ export default function App() {
         <Route index element={<PatientDailyWelcome />} />
         <Route path="welcome" element={<PatientDailyWelcome />} />
         <Route path="session-flow" element={<SessionFlowToday />} />
-        <Route path="session-flow/list" element={<SessionList />} />
+        <Route path="session-flow/list" element={<Navigate to="/patient/session-flow/list/knee-mobility" replace />} />
+        <Route path="session-flow/list/:sessionId" element={<SessionList />} />
         <Route path="session-flow/in-progress" element={<SessionInProgress />} />
         <Route path="session-flow/quick-check" element={<QuickCheck />} />
         <Route path="session-flow/exercise/:slug" element={<Exercise />} />

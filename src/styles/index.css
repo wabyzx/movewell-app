@@ -46,15 +46,43 @@
   }
 }
 
-/* Dark mode for the exercise video screen (P04) and reps sheet (P04b).
+/* Dark mode for the exercise screen while doing a set (P04) and the reps sheet (P04b).
+   The whole phone follows a dark screen (:has), so the status bar goes dark with it.
    TODO: copy the real values from the Figma Color collection's Dark mode. */
-[data-theme="dark"] {
+[data-theme="dark"],
+.phone:has(main[data-theme="dark"]) {
   --color-bg-screen: var(--color-graphite-900);
   --color-surface-card: var(--color-graphite-800);
   --color-text-primary: var(--color-graphite-50);
   --color-text-secondary: var(--color-graphite-300);
   --color-icon-default: var(--color-graphite-50);
   --color-border-subtle: var(--color-graphite-700);
+  /* Lighter marks so the Key points checks and Common mistakes X keep 3:1 on dark cards. */
+  --color-feedback-success: var(--color-dial-green-400);
+  --color-feedback-error: var(--color-red-400);
+}
+.phone {
+  transition: background-color 500ms;
+}
+
+/* Exercise video (no clips yet, the photo stands in): slow zoom while the demo plays,
+   the demo's progress line, and the gentle loop of the guide while doing a set. */
+@keyframes demo-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@keyframes demo-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes guide-loop {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone img {
+    animation: none !important;
+  }
 }
 
 /* Patient phone frame: let screens shrink so their own scroll area scrolls

@@ -25,7 +25,9 @@ export function ExerciseRow({
       to={href}
       className="flex min-h-88 items-center gap-12 p-12 active:bg-fill-subtle"
     >
-      <span className="relative block size-64 shrink-0 rounded-md">
+      {/* Thumbnail keeps the photos' own 1200:679 ratio, so the whole pose shows (a square cut off
+          head or feet on lying exercises). imagePosition only matters if a photo has another ratio. */}
+      <span className="relative block aspect-[1200/679] w-120 shrink-0 rounded-md">
         <img
           src={image}
           alt=""

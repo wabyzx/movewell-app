@@ -25,11 +25,12 @@ npm run build    # type check + production build
 ## Design system rules (follow every time)
 1. **Tokens only.** Never write a hex value, px font size or arbitrary color in a component. Use the Tailwind classes generated from tokens. Tailwind's default palette is switched off on purpose, so `bg-gray-100` or `text-blue-500` will not work.
 2. **Semantic roles, not primitives**, in components. Class names mirror Figma variable names, slash becomes dash:
-   - `bg-bg-screen`, `bg-surface-card`, `bg-surface-emphasis`
+   - `bg-bg-screen`, `bg-surface-card`, `bg-surface-emphasis`, `bg-surface-emphasis-secondary`
    - `text-text-primary`, `text-text-secondary`, `text-text-inverse`
    - `border-border-subtle`, `border-border-divider`, `border-border-strong`
    - `bg-action-primary`, `active:bg-action-primary-pressed`
    - `bg-progress-done`, `bg-progress-upcoming`, `bg-state-now`, `bg-state-now-tint`, `bg-fill-subtle`
+   - `bg-overlay-scrim/50` behind sheets: black, so it dims in light and dark (never `bg-text-primary/..`, which turns light in dark mode)
    - `text-feedback-error-text`, `bg-feedback-error-bg`, `border-feedback-error-border` (same pattern for success, warning, info)
 3. **Spacing is in pixels, matching Figma:** `p-16` = 16px, `gap-8` = 8px, `h-56` = 56px. Use the 8px scale: 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 120.
 4. **Radius:** `rounded-sm` 8, `rounded-md` 12, `rounded-lg` 16, `rounded-full`. Nothing else. **Shadow:** `shadow-card` only.
@@ -37,7 +38,7 @@ npm run build    # type check + production build
    - **Cards, material by background:** on a plain screen a card is solid: `bg-surface-card` + `border border-border-subtle`. On a screen with `AuroraBackground` (Quick check, Daily welcome) it is frosted: `bg-surface-card/75 backdrop-blur-xl shadow-card`, no outline, so the glow tints through (`OptionCard` always, `MilestoneCard frosted`). Never mix the two materials on one screen.
 5. **Type:** one class sets size, line height and weight: `text-display-large` 64/72, `text-display` 48/56, `text-headline` 28/36, `text-title-large` 24/32, `text-title` 20/28, `text-subtitle` 17/24, `text-body` 16/24, `text-body-emphasized` 16/24 bold, `text-body-small` 14/20, `text-label` 14/20 bold. Body text never under 16. Nothing under 14.
 6. **Contrast:** text at least 4.5:1. `text-secondary` is Graphite 700 because 600 fails on the screen background. `border-strong` (Graphite 500) is for borders and icons only. `state/now` is a fill only, never text or thin lines. Warning text uses `feedback-warning-text`, never the yellow base.
-7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain, red flags and "don't do this" marks** (e.g. the red X on an exercise's Common mistakes), never decorative. Only the mark is red, its text stays `text-primary`.
+7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). One exception, the session cards on Today: the first open session is `surface-emphasis` (deep green), every other open session is `surface-emphasis-secondary` (Dial green 600, white text 4.89:1), so they read as one family in two strengths. Don't use `surface-emphasis-secondary` anywhere else. `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain, red flags and "don't do this" marks** (e.g. the red X on an exercise's Common mistakes), never decorative. Only the mark is red, its text stays `text-primary`.
 8. **Icons:** always through `<Icon icon={...} />` from `src/components/Icon.tsx`. Back is `ChevronLeft`. The Help FAB uses a medical cross. Icons on dark fills sit inside `text-text-inverse`. **No chevrons inside buttons** (no `ChevronRight` as a Button's `trailing`); chevrons belong only on tappable rows and cards.
 
 ## Patient app rules
@@ -45,9 +46,11 @@ npm run build    # type check + production build
 - **No hover styles.** Pressed is the only feedback: use `active:` classes, never `hover:`.
 - Touch targets at least 48px. One primary action per screen.
 - Screens: top bar, scrolling content, fixed bottom bar where the design has one. Structure every screen as `<main className="flex flex-1 flex-col">` with ONE scrolling area (`flex-1 overflow-y-auto`) and the bottom bar as its sibling. Never use `position: fixed` or `h-screen`/`min-h-dvh` inside a screen: PatientShell shows the app in a 390x844 phone frame on desktop (full screen on a phone) and only the scrolling area may scroll. Elements stretch to full width (`w-full`), no fixed widths except icons, dots and the FAB.
-- Exercise screen (`/patient/session-flow/exercise/:slug`): a full screen, never a sheet. Playing the video only shows its own controls (Pause, Full screen); nothing else on the screen changes. "Start exercise" turns into a set progress line ("Set 2 of 3" + segment bar) over "It hurts" (Button `pain` variant, 1/3 width, soft red, no alarm icon) and "Set done" (primary, 2/3 width), which opens the confirm reps sheet. Full screen shows the same actions along the bottom, so "It hurts" is always reachable.
+- Exercise screen (`/patient/session-flow/exercise/:slug`): a full screen, never a sheet, with two modes.
+  - **Learn** (before the first set): light. The demo video is framed (inset, `rounded-lg`) and scrolls with the content, never sticky; as it scrolls away it shrinks and fades a little. It always shows a "Demo" chip, starts from a "Play demo · 0:20" pill, plays once (never loops) and ends on "Your turn" + "Watch again". "Start exercise" stays the one primary action. No full screen.
+  - **Doing** (a set is running): the screen goes dark. No top bar: a full-width guide video loops (muted by default) with the name and "Set 1 of 3" top-left, Mute / Pause / Close top-right (Close goes back to Learn); no demo chip here. Under it the set progress, Key points and Common mistakes; no target card. Bottom: "It hurts" (Button `pain`, 1/3 width, soft red, no alarm icon) and "Set done" (primary, 2/3 width), which opens the confirm reps sheet.
 - Pain report: the orb design (`PainOrb`, `/patient/pain-report`). "It hurts" opens it.
-- Video screen (P04) and reps sheet (P04b) are dark: wrap them in `data-theme="dark"` (values still to be copied from Figma, see `src/styles/index.css`).
+- Doing mode (P04) and the reps sheet (P04b) are dark: the screen's `<main>` gets `data-theme="dark"` and the whole phone, status bar included, follows (values still to be copied from Figma, see `src/styles/index.css`).
 
 ## Physio workspace: direction NOT final
 The tokens and rules above come from the patient app. The physio UI direction (navigation, layout, color use) has not been decided. Do not assume a sidebar, top nav, grid or color treatment, and do not build physio screens unless Zarko asks for a specific one.
