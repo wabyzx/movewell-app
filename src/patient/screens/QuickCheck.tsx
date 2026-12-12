@@ -77,12 +77,13 @@ export default function QuickCheck() {
               supportingText="We'll ask how much, then follow Vesela's rules"
               to="/patient/pain-report"
             />
-            {/* P07 "Something feels wrong" isn't built yet, so this card has no action. */}
+            {/* Opens the chat with Vesela, ready to send what feels wrong in one tap. */}
             <OptionCard
               icon={CircleAlert}
               tone="redFlag"
               title="Something feels wrong"
               supportingText="Swelling, a new kind of pain, or anything that worries you"
+              to="/patient/messaging/chat?concern=1"
             />
           </div>
         </div>

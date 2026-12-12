@@ -91,7 +91,10 @@ export default function PainReport() {
         <Button aria-disabled={value == null} onClick={onContinue} className="aria-disabled:opacity-40">
           Continue
         </Button>
-        <Button variant="text">It’s not pain, something else feels wrong</Button>
+        {/* Opens the chat with Vesela, ready to send what feels wrong in one tap. */}
+        <Button variant="redFlag" onClick={() => navigate("/patient/messaging/chat?concern=1")}>
+          Something feels wrong
+        </Button>
       </div>
     </main>
   );
