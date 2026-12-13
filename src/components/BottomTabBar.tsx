@@ -1,13 +1,14 @@
-import { Calendar, TrendingUp, User, type LucideIcon } from "lucide-react";
+import { Calendar, MessageCircle, TrendingUp, User, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import { GradualBlur } from "./GradualBlur";
 import { Icon } from "./Icon";
 
-type Tab = "today" | "progress" | "profile";
+type Tab = "today" | "progress" | "messages" | "profile";
 
 const TABS: { key: Tab; label: string; icon: LucideIcon }[] = [
   { key: "today", label: "Today", icon: Calendar },
   { key: "progress", label: "Progress", icon: TrendingUp },
+  { key: "messages", label: "Messages", icon: MessageCircle },
   { key: "profile", label: "Profile", icon: User },
 ];
 
@@ -18,9 +19,21 @@ const TABS: { key: Tab; label: string; icon: LucideIcon }[] = [
  * It is absolutely positioned at the bottom of the screen's <main> (which must be
  * `relative`), so the scrolling area needs bottom padding (pb-120) to clear it. A gradual
  * blur sits under it, so content scrolling behind the bar softens instead of cutting off.
- * Only "Today" is built so far: Progress and Profile render in place, not as links.
+ *
+ * Messages opens the one conversation with the patient's physio; `unread` shows a dot on its
+ * icon. Today and Messages are built: Progress and Profile render in place, not as links.
  */
-export function BottomTabBar({ active, todayHref }: { active: Tab; todayHref: string }) {
+export function BottomTabBar({
+  active,
+  todayHref,
+  messagesHref,
+  unread = false,
+}: {
+  active: Tab;
+  todayHref: string;
+  messagesHref: string;
+  unread?: boolean;
+}) {
   const index = TABS.findIndex((t) => t.key === active);
 
   return (
@@ -40,27 +53,36 @@ export function BottomTabBar({ active, todayHref }: { active: Tab; todayHref: st
         aria-label="Main"
         className="absolute inset-x-16 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 flex rounded-full border border-border-divider bg-surface-card/85 p-4 shadow-card backdrop-blur-xl"
       >
-        {/* The lens: one third of the bar, slid under the active tab. */}
+        {/* The lens: one quarter of the bar, slid under the active tab. */}
         <span
           aria-hidden="true"
-          className="absolute inset-y-4 left-4 w-[calc((100%-8px)/3)] rounded-full bg-state-now-tint transition-transform duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none"
+          className="absolute inset-y-4 left-4 w-[calc((100%-8px)/4)] rounded-full bg-state-now-tint transition-transform duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none"
           style={{ transform: `translateX(${index * 100}%)` }}
         />
         {TABS.map((tab) => {
           const isActive = tab.key === active;
+          const showDot = tab.key === "messages" && unread && !isActive;
           const content = (
             <>
-              <Icon icon={tab.icon} size={24} />
+              <span className="relative">
+                <Icon icon={tab.icon} size={24} />
+                {showDot && (
+                  <span className="absolute -top-2 -right-2 size-8 rounded-full bg-action-primary ring-2 ring-surface-card" />
+                )}
+              </span>
               <span className={isActive ? "text-label" : "text-body-small"}>{tab.label}</span>
             </>
           );
           const className = `relative flex h-56 flex-1 flex-col items-center justify-center gap-2 rounded-full ${
             isActive ? "text-action-primary-pressed" : "text-text-secondary active:bg-fill-subtle"
           }`;
-          return tab.key === "today" ? (
+          const href = tab.key === "today" ? todayHref : tab.key === "messages" ? messagesHref : null;
+          const label = showDot ? `${tab.label}, new message` : undefined;
+          return href ? (
             <Link
               key={tab.key}
-              to={todayHref}
+              to={href}
+              aria-label={label}
               aria-current={isActive ? "page" : undefined}
               className={className}
             >

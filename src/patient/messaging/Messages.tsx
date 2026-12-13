@@ -3,11 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { useSearchParams } from "react-router";
 import { EmergencySheet } from "../../components/EmergencySheet";
 import { Icon } from "../../components/Icon";
-import { TabBarWithMessages } from "../../components/TabBarWithMessages";
+import { BottomTabBar } from "../../components/BottomTabBar";
 
 /**
- * Messaging test: the Messages tab. One conversation with the patient's physio (each patient has
- * one), so the tab opens straight into it, no inbox.
+ * The Messages tab. One conversation with the patient's physio (each patient has one), so the
+ * tab opens straight into it, no inbox.
  *
  * "Something feels wrong" (Quick check, pain report) opens this with ?concern=1: the thread ends
  * with a short prompt and one-tap answers. A tap sends a structured card to Vesela at once and
@@ -207,7 +207,7 @@ export default function Messages() {
         </button>
       </form>
 
-      <TabBarWithMessages active="messages" todayHref="/patient/messaging" messagesHref="/patient/messaging/chat" />
+      <BottomTabBar active="messages" todayHref="/patient/session-flow" messagesHref="/patient/messaging/chat" />
 
       {emergency && <EmergencySheet reason={emergency} onClose={() => setEmergency(null)} />}
     </main>

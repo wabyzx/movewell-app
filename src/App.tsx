@@ -8,7 +8,6 @@ import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
 import SessionList from "./patient/screens/SessionList";
 import Messages from "./patient/messaging/Messages";
-import TodayMessaging from "./patient/messaging/TodayMessaging";
 import PhysioShell from "./physio/PhysioShell";
 import PhysioDailyActivity from "./physio/screens/DailyActivity";
 import TokensPage from "./tokens-preview/TokensPage";
@@ -17,8 +16,8 @@ function Home() {
   const links = [
     { to: "/patient", label: "Patient app", note: "Starts at the daily welcome, then the session flow" },
     { to: "/patient/pain-report", label: "Pain report (orb)", note: "Opens from \"It hurts\" in the exercise player, which isn't built yet" },
-    { to: "/patient/messaging", label: "Messaging test", note: "Today with a Messages tab. Separate copy, the current screens are untouched" },
-    { to: "/patient/session-flow/quick-check", label: "Messaging test: Something feels wrong", note: "Quick check, its last card opens the chat with Vesela (so does the pain report)" },
+    { to: "/patient/messaging/chat", label: "Messages", note: "The chat with Vesela, also the Messages tab on Today" },
+    { to: "/patient/session-flow/quick-check", label: "Something feels wrong", note: "Quick check, its last card opens the chat with Vesela (so does the pain report)" },
     { to: "/physio", label: "Physio workspace", note: "Direction not final yet" },
     { to: "/tokens", label: "Design tokens", note: "Check colors, type, spacing" },
   ];
@@ -55,7 +54,8 @@ export default function App() {
         <Route path="session-flow/preview" element={<Navigate to="/patient/session-flow/exercise/heel-slides" replace />} />
         <Route path="pain-report" element={<PainReport />} />
         {/* Messaging test. */}
-        <Route path="messaging" element={<TodayMessaging />} />
+        {/* Today has the Messages tab now; the old messaging-test address lands there. */}
+        <Route path="messaging" element={<Navigate to="/patient/session-flow" replace />} />
         <Route path="messaging/chat" element={<Messages />} />
         {/* Quick check and the pain report open the chat themselves now; old links still land. */}
         <Route path="messaging/quick-check" element={<Navigate to="/patient/session-flow/quick-check" replace />} />

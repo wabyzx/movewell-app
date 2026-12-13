@@ -130,7 +130,7 @@ export default function SessionFlowToday() {
           />
         ))}
       </div>
-      <BottomTabBar active="today" todayHref="/patient/session-flow" />
+      <BottomTabBar active="today" todayHref="/patient/session-flow" messagesHref="/patient/messaging/chat" unread />
     </main>
   );
 }
