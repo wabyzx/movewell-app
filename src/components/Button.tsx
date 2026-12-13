@@ -32,7 +32,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-8 text-body-emphasized disabled:opacity-40 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-8 text-button disabled:opacity-40 ${styles[variant]} ${className}`}
       {...rest}
     >
       {leading}
