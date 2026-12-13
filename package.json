@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/sofia-sans": "^5.3.1",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",

@@ -40,7 +40,10 @@ add("  --radius-*: initial;");
 add("  --shadow-*: initial;");
 add("  --text-*: initial;");
 add("");
-add('  --font-sans: "Sofia Sans", system-ui, sans-serif;');
+const fam = t.typography.families;
+add(`  --font-sans: ${fam.body};`);
+add(`  --font-heading: ${fam.heading};`);
+add(`  --font-body: ${fam.body};`);
 add("  /* 1 spacing unit = 1px, so p-16 is 16px and gap-8 is 8px (same numbers as Figma) */");
 add("  --spacing: 1px;");
 add("");
@@ -69,11 +72,19 @@ for (const [k, tok] of Object.entries(t.shadow)) add(`  --shadow-${k}: ${tok.$va
 add("");
 add("  /* Text styles: class text-<name> sets size, line height and weight together */");
 for (const [k, s] of Object.entries(t.typography)) {
-  if (k.startsWith("$")) continue;
+  if (k.startsWith("$") || k === "families") continue;
   add(`  --text-${k}: ${rem(s.size)};`);
   add(`  --text-${k}--line-height: ${rem(s.lineHeight)};`);
   add(`  --text-${k}--font-weight: ${s.weight};`);
-  if (s.letterSpacing) add(`  --text-${k}--letter-spacing: ${s.letterSpacing}px;`);
+  if (s.letterSpacing) add(`  --text-${k}--letter-spacing: ${typeof s.letterSpacing === "number" ? `${s.letterSpacing}px` : s.letterSpacing};`);
+}
+add("}");
+add("");
+add("/* Each text style also sets its family (Tailwind's text-* utility can't carry a font family) */");
+add("@layer utilities {");
+for (const [k, s] of Object.entries(t.typography)) {
+  if (k.startsWith("$") || k === "families") continue;
+  add(`  .text-${k} { font-family: var(--font-${s.family}); }`);
 }
 add("}");
 add("");

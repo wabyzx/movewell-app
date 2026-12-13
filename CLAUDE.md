@@ -5,7 +5,7 @@ Course project (Telerik Academy UI/UX Upskill, team Overthinkers). MoveWell Medi
 Personas: Iva (patient, 38, knee surgery), Georgi (patient 60+, post-surgery, not confident with apps), Vesela (physiotherapist, 15 patients a day).
 
 ## Stack
-Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router. Icons: lucide-react. Font: Sofia Sans (@fontsource, Cyrillic included).
+Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router. Icons: lucide-react. Fonts: **Mont** for headings, numbers, labels and buttons (Fontfabric, trial file, see "Fonts" below) and **IBM Plex Sans** for reading text (@fontsource, free, Cyrillic included).
 
 ```
 npm install      # once
@@ -36,7 +36,11 @@ npm run build    # type check + production build
 4. **Radius:** `rounded-sm` 8, `rounded-md` 12, `rounded-lg` 16, `rounded-full`. Nothing else. **Shadow:** `shadow-card` only.
    - **Cards, radius by role:** content containers (week card, tip list, exercise list, milestone card) are `rounded-lg`; tappable answer cards (`OptionCard`) are `rounded-md`. Both come from Figma, so the mix is on purpose.
    - **Cards, material by background:** on a plain screen a card is solid: `bg-surface-card` + `border border-border-subtle`. On a screen with `AuroraBackground` (Quick check, Daily welcome) it is frosted: `bg-surface-card/75 backdrop-blur-xl shadow-card`, no outline, so the glow tints through (`OptionCard` always, `MilestoneCard frosted`). Never mix the two materials on one screen.
-5. **Type:** one class sets size, line height and weight: `text-display-hero` 80/88 (the progress ring's number only), `text-display-large` 64/72, `text-display` 48/56, `text-headline` 28/36, `text-title-large` 24/32, `text-title` 20/28, `text-subtitle` 17/24, `text-body-large` 20/28 regular, `text-body` 16/24, `text-body-emphasized` 16/24 bold, `text-body-small` 14/20, `text-label` 14/20 bold. Body text never under 16. Nothing under 14.
+5. **Type:** one class sets font, size, line height and weight. Minor third scale (1.2) on a 16 base, line heights on the 4px grid.
+   - Mont Bold 700: `text-display-hero` 80/88 (the progress ring's number only), `text-display-large` 64/72, `text-display` 48/56, `text-headline` 28/36, `text-title-large` 24/32, `text-title` 20/28, `text-subtitle` 18/24, `text-button` 16/24 (Button only). Large sizes have slight negative tracking, set in the token.
+   - Mont SemiBold 600: `text-label` 14/20 (chips, tabs, times). Mont's 600 is light, so never use it for headings or white text on green.
+   - IBM Plex Sans: `text-body-large` 20/28 regular, `text-body` 16/24 regular, `text-body-emphasized` 16/24 SemiBold 600 (bold words in reading text, not buttons), `text-body-small` 14/20 regular.
+   - Never set `font-*` or a font family in a component: the text style carries it. Body text never under 16. Nothing under 14.
 6. **Contrast:** text at least 4.5:1. `text-secondary` is Graphite 700 because 600 fails on the screen background. `border-strong` (Graphite 500) is for borders and icons only. `state/now` is a fill only, never text or thin lines. Warning text uses `feedback-warning-text`, never the yellow base.
 7. **Color meaning:** one bold element per screen (`surface-emphasis` or `action-primary`). One exception, the session cards on Today: the first open session is `surface-emphasis` (deep green), every other open session is `surface-emphasis-secondary` (Dial green 600, white text 4.89:1), so they read as one family in two strengths. Don't use `surface-emphasis-secondary` anywhere else. `state/now` only means "active right now"; done states use `progress-done`. **Red is only for pain, red flags and "don't do this" marks** (e.g. the red X on an exercise's Common mistakes), never decorative. Only the mark is red, its text stays `text-primary`.
 8. **Icons:** always through `<Icon icon={...} />` from `src/components/Icon.tsx`. Back is `ChevronLeft`. The Help FAB uses a medical cross. Icons on dark fills sit inside `text-text-inverse`. **No chevrons inside buttons** (no `ChevronRight` as a Button's `trailing`); chevrons belong only on tappable rows and cards.
@@ -66,7 +70,7 @@ The tokens and rules above come from the patient app. The physio UI direction (n
 - No long dashes (em dashes) in UI copy. Use a comma, colon or full stop.
 - Calm, gentle, plain language for patients. Some are older, in pain or anxious.
 - Use the exact copy from the spec or Figma. Content the physio sets (key points, mistakes, doses) is shown as realistic sample copy. Never ship wireframe copy, [bracket] placeholders or wireframe UI (grey fills, black buttons): rebuild with our tokens and components.
-- Bulgarian copy: set `lang="bg"` on the element so Sofia Sans uses Bulgarian letterforms.
+- Bulgarian copy: set `lang="bg"` on the element so Mont and IBM Plex Sans use Bulgarian letterforms (both have them, but only with `lang="bg"`).
 
 ## Building a screen from Figma
 Patient components live on the Figma page **Patient Library** (every colour bound to the "Semantic Patient" variables, text styles, shadow/card and material/frosted effect styles), and the patient screens built from them on **Patient Screens**. Figma variable names now match the code names (Figma `surface/card` = class `bg-surface-card`). Component names match `src/components/` (Button, Exercise row = ExerciseRow, and so on).
@@ -80,6 +84,11 @@ Use `/build-screen <figma link>`. In short:
 6. Report what you built and every place you had to guess or deviate.
 
 Do one screen per request, then stop.
+
+## Fonts
+- Mont is a **trial** font (testing only under Fontfabric's trial licence). The file lives at `src/assets/fonts/MontTrial-Variable.ttf` on Zarko's machine and is git-ignored: never commit it, never move it into `public/`, never add it to the repo some other way.
+- Without the file (a fresh clone, Vercel) the app still builds and falls back to the system font for Mont styles. A public demo needs a paid Mont licence, or Mont swapped for a free font in `design-system/tokens.json` only.
+- IBM Plex Sans comes from `@fontsource/ibm-plex-sans` (400 and 600), imported in `src/styles/index.css`.
 
 ## Git
 - Commit after each screen or component with a short message (e.g. "Patient: Today screen S2").
