@@ -3,7 +3,8 @@ import { Icon } from "./Icon";
 
 export type DayState = "done" | "today" | "rest" | "upcoming";
 
-function DayMark({ state }: { state: DayState }) {
+/** One day's ring. Also under the graph on Progress. */
+export function DayMark({ state }: { state: DayState }) {
   if (state === "done") {
     return (
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">

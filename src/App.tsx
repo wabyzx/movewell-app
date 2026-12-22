@@ -3,6 +3,7 @@ import PatientShell from "./patient/PatientShell";
 import PatientDailyWelcome from "./patient/screens/DailyWelcome";
 import Exercise from "./patient/screens/Exercise";
 import PainReport from "./patient/screens/PainReport";
+import Progress from "./patient/screens/Progress";
 import QuickCheck from "./patient/screens/QuickCheck";
 import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="session-flow/quick-check" element={<QuickCheck />} />
         <Route path="session-flow/exercise/:slug" element={<Exercise />} />
         <Route path="session-flow/preview" element={<Navigate to="/patient/session-flow/exercise/heel-slides" replace />} />
+        <Route path="progress" element={<Progress />} />
         <Route path="pain-report" element={<PainReport />} />
         {/* Messaging test. */}
         {/* Today has the Messages tab now; the old messaging-test address lands there. */}

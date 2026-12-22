@@ -75,7 +75,7 @@ export default function QuickCheck() {
               tone="warning"
               title="More pain than usual"
               supportingText="We'll ask how much, then follow Vesela's rules"
-              to="/patient/pain-report"
+              to="/patient/pain-report?from=check"
             />
             {/* Opens the chat with Vesela, ready to send what feels wrong in one tap. */}
             <OptionCard

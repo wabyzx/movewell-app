@@ -16,6 +16,29 @@
 @theme {
   /* Confident deceleration for press and select feedback. Class: ease-out-expo. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* "You are here" on the Progress map: the halo breathes, slowly. Class: animate-here. */
+  --animate-here: here 3.2s ease-in-out infinite;
+  @keyframes here {
+    0%,
+    100% {
+      transform: scale(0.92);
+      opacity: 0.9;
+    }
+    50% {
+      transform: scale(1.15);
+      opacity: 0.55;
+    }
+  }
+  /* The walked part of the Progress path draws itself on opening. Class: animate-walk. */
+  --animate-walk: walk 1.4s var(--ease-out-expo) 0.2s both;
+  @keyframes walk {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
   --animate-aurora: aurora 30s ease-in-out infinite;
   @keyframes aurora {
     /* Opacity breathes around the blobs' resting 0.7, so they never get stronger than a tint. */
@@ -70,6 +93,10 @@
   /* Lighter marks so the Key points checks and Common mistakes X keep 3:1 on dark cards. */
   --color-feedback-success: var(--color-dial-green-400);
   --color-feedback-error: var(--color-red-400);
+}
+/* A dark picture runs up behind the status bar while the rest of the screen stays light. */
+.phone:has(main[data-status="inverse"]) .status-bar {
+  color: var(--color-text-inverse);
 }
 .phone {
   transition:

@@ -86,8 +86,8 @@ Use `/build-screen <figma link>`. In short:
 Do one screen per request, then stop.
 
 ## Fonts
-- Mont is a **trial** font (testing only under Fontfabric's trial licence). The file lives at `src/assets/fonts/MontTrial-Variable.ttf` on Zarko's machine and is git-ignored: never commit it, never move it into `public/`, never add it to the repo some other way.
-- Without the file (a fresh clone, Vercel) the app still builds and falls back to the system font for Mont styles. A public demo needs a paid Mont licence, or Mont swapped for a free font in `design-system/tokens.json` only.
+- Mont is a **trial** font (Fontfabric's trial licence covers testing only). The file is committed at `src/assets/fonts/MontTrial-Variable.ttf` so the Vercel test link shows it (Zarko's decision, 14 Dec 2026). Keep it there; don't move it into `public/` or duplicate it.
+- The link is a test version for teachers and usability tests. Anything public beyond that (portfolio, a shared demo) needs a paid Mont licence, or Mont swapped for a free font in `design-system/tokens.json` only.
 - IBM Plex Sans comes from `@fontsource/ibm-plex-sans` (400 and 600), imported in `src/styles/index.css`.
 
 ## Git
