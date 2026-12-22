@@ -21,17 +21,19 @@ const TABS: { key: Tab; label: string; icon: LucideIcon }[] = [
  * blur sits under it, so content scrolling behind the bar softens instead of cutting off.
  *
  * Messages opens the one conversation with the patient's physio; `unread` shows a dot on its
- * icon. Today and Messages are built: Progress and Profile render in place, not as links.
+ * icon. Today, Progress and Messages are built: Profile renders in place, not as a link.
  */
 export function BottomTabBar({
   active,
   todayHref,
   messagesHref,
+  progressHref = "/patient/progress",
   unread = false,
 }: {
   active: Tab;
   todayHref: string;
   messagesHref: string;
+  progressHref?: string;
   unread?: boolean;
 }) {
   const index = TABS.findIndex((t) => t.key === active);
@@ -76,7 +78,14 @@ export function BottomTabBar({
           const className = `relative flex h-56 flex-1 flex-col items-center justify-center gap-2 rounded-full ${
             isActive ? "text-action-primary-pressed" : "text-text-secondary active:bg-fill-subtle"
           }`;
-          const href = tab.key === "today" ? todayHref : tab.key === "messages" ? messagesHref : null;
+          const href =
+            tab.key === "today"
+              ? todayHref
+              : tab.key === "progress"
+                ? progressHref
+                : tab.key === "messages"
+                  ? messagesHref
+                  : null;
           const label = showDot ? `${tab.label}, new message` : undefined;
           return href ? (
             <Link

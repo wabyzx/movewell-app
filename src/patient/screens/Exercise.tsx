@@ -58,7 +58,10 @@ function ExerciseScreen({ slug }: { slug?: string }) {
   const confirming = params.get("confirm") === "1";
   // ?done=1: opened from a finished session, so look only: no "Start exercise", no sets.
   const sessionDone = params.get("done") === "1";
-  const started = set > 0 && !sessionDone;
+  // ?preview=1: opened from a step on Progress. Also look only, and back goes to that step.
+  const preview = params.get("preview") === "1";
+  const lookOnly = sessionDone || preview;
+  const started = set > 0 && !lookOnly;
   const checked = params.get("checked") === "1";
 
   const update = useCallback(
@@ -179,6 +182,15 @@ function ExerciseScreen({ slug }: { slug?: string }) {
         >
           <Icon icon={X} />
         </button>
+      ) : preview ? (
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label="Back to the step"
+          className="flex size-48 items-center justify-center rounded-full text-text-primary active:bg-fill-subtle"
+        >
+          <Icon icon={ChevronLeft} />
+        </button>
       ) : (
         <Link
           to={sessionDone ? `${sessionHref(session.id)}?done=1` : sessionHref(session.id)}
@@ -201,7 +213,7 @@ function ExerciseScreen({ slug }: { slug?: string }) {
 
       <div
         ref={scrollRef}
-        className={`flex flex-1 flex-col gap-16 overflow-y-auto ${sessionDone ? "pb-24" : "pb-(--floating-actions-height)"}`}
+        className={`flex flex-1 flex-col gap-16 overflow-y-auto ${lookOnly ? "pb-24" : "pb-(--floating-actions-height)"}`}
       >
         {started ? (
           <>
@@ -244,12 +256,12 @@ function ExerciseScreen({ slug }: { slug?: string }) {
                 title={ex.title}
                 caption={ex.keyPoints[0]}
                 actions={
-                  sessionDone ? undefined : <Button onClick={() => start({ inFullscreen: true })}>Start exercise</Button>
+                  lookOnly ? undefined : <Button onClick={() => start({ inFullscreen: true })}>Start exercise</Button>
                 }
               />
             </div>
             <div className="flex flex-col gap-16 px-16">
-              {ex.lighter && !tipDismissed && (
+              {ex.lighter && !tipDismissed && !preview && (
                 <MessageCard
                   tone="info"
                   title={ex.lighter.title}
@@ -267,7 +279,7 @@ function ExerciseScreen({ slug }: { slug?: string }) {
         )}
       </div>
 
-      {!sessionDone && (
+      {!lookOnly && (
         <FloatingActions>{started ? doingActions : <Button onClick={() => start()}>Start exercise</Button>}</FloatingActions>
       )}
 

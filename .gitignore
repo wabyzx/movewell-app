@@ -6,6 +6,3 @@ dist
 Thumbs.db
 *.log
 *.tsbuildinfo
-
-# Trial fonts: licence does not allow publishing them
-src/assets/fonts/*Trial*
