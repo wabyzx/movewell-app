@@ -6,7 +6,7 @@ import { ExerciseRow } from "../../components/ExerciseRow";
 import { Icon } from "../../components/Icon";
 import { KebabMenu } from "../../components/KebabMenu";
 import { SegmentBar } from "../../components/SegmentBar";
-import { exerciseHref, getSession, sessionHref } from "../exercises";
+import { checkInHref, exerciseHref, getSession, sessionHref } from "../exercises";
 
 /**
  * Patient app, session flow screen 2: one session's exercise list (/list/:sessionId), any order.
@@ -46,8 +46,8 @@ export default function SessionList() {
                   label: "Complete session",
                   icon: CircleCheck,
                   iconClassName: "text-progress-done",
-                  // Prototype: marks it done on Today (?done=<id>), shown as the smaller done card.
-                  onSelect: () => navigate(`/patient/session-flow?done=${session.id}`),
+                  // The check-in first, then Today with it done.
+                  onSelect: () => navigate(checkInHref(session.id)),
                 },
               ]}
             />

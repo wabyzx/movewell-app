@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
  * the whole card is the tap target. No chevron (it's a choice, not a row).
  * Frosted, like the floating tab bar: a translucent card fill with a backdrop blur and
  * shadow-card, no outline, so a screen background (e.g. AuroraBackground) tints through.
- * Give `to` to navigate, or `onClick` for an answer that stays on the screen.
+ * Give `to` to navigate, or `onClick` for an answer that stays on the screen; `selected` then shows it
+ * as chosen, with the same look (green ring, check).
  *
  * Optional leading `icon` in a round tinted chip. `tone` says where the answer sits on a
  * scale, so a set of options reads as one (e.g. Quick check: fine, sore, more pain):
@@ -39,6 +40,7 @@ export function OptionCard({
   tone = "neutral",
   to,
   onClick,
+  selected,
 }: {
   title: string;
   supportingText?: string;
@@ -46,9 +48,11 @@ export function OptionCard({
   tone?: keyof typeof TONES;
   to?: string;
   onClick?: () => void;
+  selected?: boolean;
 }) {
   const navigate = useNavigate();
-  const [chosen, setChosen] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  const chosen = tapped || !!selected;
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -57,7 +61,7 @@ export function OptionCard({
     if (!to || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     if (chosen) return;
-    setChosen(true);
+    setTapped(true);
     timer.current = window.setTimeout(() => navigate(to), CONFIRM_MS);
   }
 
@@ -88,7 +92,7 @@ export function OptionCard({
       {content}
     </Link>
   ) : (
-    <button type="button" onClick={onClick} className={className}>
+    <button type="button" onClick={onClick} aria-pressed={selected} className={className}>
       {content}
     </button>
   );

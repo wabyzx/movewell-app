@@ -5,6 +5,7 @@ import Exercise from "./patient/screens/Exercise";
 import PainReport from "./patient/screens/PainReport";
 import Progress from "./patient/screens/Progress";
 import QuickCheck from "./patient/screens/QuickCheck";
+import SessionCheckIn from "./patient/screens/SessionCheckIn";
 import SessionFlowToday from "./patient/screens/SessionFlowToday";
 import SessionInProgress from "./patient/screens/SessionInProgress";
 import SessionList from "./patient/screens/SessionList";
@@ -17,6 +18,7 @@ function Home() {
   const links = [
     { to: "/patient", label: "Patient app", note: "Starts at the daily welcome, then the session flow" },
     { to: "/patient/pain-report", label: "Pain report (orb)", note: "Opens from \"It hurts\" in the exercise player, which isn't built yet" },
+    { to: "/patient/session-flow/check-in/knee-mobility", label: "Check-in after a session", note: "Pain, then how hard it was. Opens from \"Finish session\"" },
     { to: "/patient/messaging/chat", label: "Messages", note: "The chat with Vesela, also the Messages tab on Today" },
     { to: "/patient/session-flow/quick-check", label: "Something feels wrong", note: "Quick check, its last card opens the chat with Vesela (so does the pain report)" },
     { to: "/physio", label: "Physio workspace", note: "Direction not final yet" },
@@ -51,6 +53,7 @@ export default function App() {
         <Route path="session-flow/list/:sessionId" element={<SessionList />} />
         <Route path="session-flow/in-progress" element={<SessionInProgress />} />
         <Route path="session-flow/quick-check" element={<QuickCheck />} />
+        <Route path="session-flow/check-in/:sessionId" element={<SessionCheckIn />} />
         <Route path="session-flow/exercise/:slug" element={<Exercise />} />
         <Route path="session-flow/preview" element={<Navigate to="/patient/session-flow/exercise/heel-slides" replace />} />
         <Route path="progress" element={<Progress />} />

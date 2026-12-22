@@ -10,7 +10,7 @@ import { MessageCard } from "../../components/MessageCard";
 import { SegmentBar } from "../../components/SegmentBar";
 import { StatRow } from "../../components/StatRow";
 import { TipList } from "../../components/TipList";
-import { exerciseHref, findExercise, sessionHref } from "../exercises";
+import { checkInHref, exerciseHref, findExercise, sessionHref } from "../exercises";
 
 /**
  * Patient app, exercise screen: P03 "Exercise learn" and P04 "Doing exercise", two modes of one screen.
@@ -28,7 +28,7 @@ import { exerciseHref, findExercise, sessionHref } from "../exercises";
  * progress, Key points and Common mistakes. Bottom: "It hurts" (1/3) and "Set done" (2/3), which opens
  * the confirm reps sheet (P04b): count the reps, then "Set N done" with "Start set N+1". After the last
  * set it goes straight to the next exercise ("Next exercise"), in focus mode, set 1 playing, or after the
- * last one "Finish session".
+ * last one "Finish session", which opens the check-in (SessionCheckIn).
  *
  * The set lives in the URL (?set=2&confirm=1), so returning from the pain report lands on the same set.
  * Quick check (P02) comes before the first set. ?checked=1 means it has been answered (Quick check adds
@@ -129,7 +129,7 @@ function ExerciseScreen({ slug }: { slug?: string }) {
     update({ confirm: true });
   }
   // After the last set the session carries on: the next exercise in focus mode, set 1 playing (Quick check
-  // already answered; ✕ still opens its learn view), or, after the session's last exercise, Today with it done.
+  // already answered; ✕ still opens its learn view), or, after the session's last exercise, the check-in.
   const nextEx = session.exercises[index + 1];
   const finishLabel = nextEx ? "Next exercise" : "Finish session";
 
@@ -143,7 +143,7 @@ function ExerciseScreen({ slug }: { slug?: string }) {
     setPlaying(false);
     // The next exercise opens in focus mode, set 1, video playing (no learn screen in between).
     navigate(
-      nextEx ? `${exerciseHref(nextEx.slug)}?checked=1&set=1&play=1` : `/patient/session-flow?done=${session.id}`,
+      nextEx ? `${exerciseHref(nextEx.slug)}?checked=1&set=1&play=1` : checkInHref(session.id),
       { replace: true },
     );
   }

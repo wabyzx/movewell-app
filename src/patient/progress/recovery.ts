@@ -158,7 +158,7 @@ export const PERCENT = (() => {
 /**
  * What she told the app, as it asks today:
  * - Quick check before a session: "Fine, ready to go" is "fine", "A bit sore, like usual" is "sore".
- * - The pain screen, from "More pain than usual" or from "It hurts" during an exercise: a number, 0 to 10.
+ * - The pain screen, from "More pain than usual", from "It hurts" during an exercise and from the check-in after a session: a number, 0 to 10.
  */
 export type Felt = "fine" | "sore" | number;
 

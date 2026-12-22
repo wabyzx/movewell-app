@@ -185,3 +185,8 @@ export function sessionHref(id: SessionId) {
 export function exerciseHref(slug: string) {
   return `/patient/session-flow/exercise/${slug}`;
 }
+
+/** The check-in after a session: pain, then how hard it was. */
+export function checkInHref(id: SessionId) {
+  return `/patient/session-flow/check-in/${id}`;
+}
